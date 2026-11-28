@@ -1,7 +1,7 @@
 {
   "items": [
     {
-      "id": "test-2026-11-28-rank5",
+      "id": "test-2026-11-29-rank6",
       "text": "ペタカーランキング2026開催！「レベル総合」と「新人賞」の2部門。12月15日に中間発表、12月30日までのレベルで集計し、12月31日に発表します。",
       "date": "2026-11-28",
       "from": "2026-11-28",
@@ -9,7 +9,7 @@
       "lv": "info",
       "pop": {
         "sub": "PETACAR RANKING 2026",
-        "title": "ペタカーランキング2026\n開催！",
+        "title": "ペタカーランキング2026開催！",
         "img": "https://seraphixjp.github.io/petacar-beta/notice/rank2026.jpg",
         "lines": [
           [
