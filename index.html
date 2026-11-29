@@ -4173,7 +4173,7 @@ function rkDraw(){const j=window.__rk,b=$('#rkb');if(!j||!b)return;const yr=Stri
 try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntcLoad()})}catch(e){}
 setTimeout(()=>ntcLoad(true),1500);
 const mqDue=(el,last,min)=>{if(Date.now()-last<min)return false;const m=el&&el.querySelector('.mq');return !m||!m.dataset.until||Date.now()>=+m.dataset.until};
-function hwxMq(sp){const m=sp&&sp.querySelector('.mq');if(!m||!m.animate)return; // 「視差効果を減らす」がオンでも流す（流さないと続きが読めない・2026-11-29 鈴木さんのiPhone）setTimeout(()=>{if(!m.isConnected||m.dataset.loop)return;if(m.scrollWidth-sp.clientWidth<=2)return;
+function hwxMq(sp){const m=sp&&sp.querySelector('.mq');if(!m||!m.animate)return;/* 「視差効果を減らす」がオンでも流す（流さないと続きが読めない・2026-11-29） */setTimeout(()=>{if(!m.isConnected||m.dataset.loop)return;if(m.scrollWidth-sp.clientWidth<=2)return;
   const t=m.textContent,a=document.createElement('span'),g=document.createElement('span'),c=document.createElement('span');a.textContent=t;c.textContent=t;[a,g,c].forEach(x=>x.style.cssText='white-space:pre!important;text-wrap:nowrap!important;flex:none');c.setAttribute('aria-hidden','true');g.style.display='inline-block';g.style.width='3em';
   m.textContent='';m.append(a,g,c);m.dataset.loop=1;const w=a.offsetWidth+g.offsetWidth,run=w/30*1000,T=run+1500; // 1秒に30px・1周ごとに最初1.5秒止まる
   m.dataset.until=Date.now()+T;m.animate([{transform:'translateX(0)'},{transform:'translateX(0)',offset:1500/T},{transform:`translateX(${-w}px)`}],{duration:T,iterations:Infinity,easing:'linear'})},60)}
