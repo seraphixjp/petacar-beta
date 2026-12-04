@@ -95,6 +95,9 @@ button{font-family:inherit;color:inherit}
 .wrap .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
 .wrap .row2 div{background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px}.wrap .row2 span{font-size:11px;opacity:.8;display:block}.wrap .row2 b{font-size:14px}
 .wrap .buddy{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.25);border-radius:16px;padding:10px 12px;text-align:left}
+.wrap.bgu{background-color:#18212b;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.wrap .wcm{display:grid;gap:4px;padding:12px 10px;border-radius:16px;background:rgba(0,0,0,.28)}.wrap .wcm b{font-size:16px;line-height:1.45}.wrap .wcm span{font-size:12.5px;opacity:.85;line-height:1.5}
+.wrap .kmband{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:rgba(255,255,255,.12);border-radius:14px;padding:10px 14px}.wrap .kmband span{font-size:12px;opacity:.85}.wrap .kmband b{font:700 24px var(--mono)}.wrap .kmband small{font-size:12px;margin-left:3px;opacity:.85}
 .wrapimg{width:100%;border-radius:16px;display:block}
 #splash p{margin:0;font-family:var(--display);font-size:22px;color:var(--ink)}
 @keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
@@ -2475,36 +2478,74 @@ function yearStats(Y){
   const rare=ppl.map(person).sort((a,b)=>rarity(b.maker,b.car)-rarity(a.maker,a.car))[0];
   return {Y,ex:L.length,ppl:ppl.length,newP:ppl.filter(id=>firstMet(id).startsWith(Y)).length,buddy:buddy&&{p:person(buddy[0]),n:buddy[1]},topM,
     sp:S.length,eki:S.filter(x=>x.cat==='eki').length,tg:S.filter(x=>x.cat==='tg').length,cir:S.filter(x=>x.cat==='cir').length,pa:S.filter(x=>x.cat==='pa').length,
-    cars:cars.length,kira:L.filter(l=>l.kira).length,evs:new Set(L.filter(l=>l.ev).map(l=>l.ev)).size,rare}}
+    cars:cars.length,kira:L.filter(l=>l.kira).length,evs:new Set(L.filter(l=>l.ev).map(l=>l.ev)).size,rare,
+    km:kmYear(Y),prefs:new Set(S.map(x=>x.pref).filter(Boolean)).size}}
+// その年に走った距離（kmSum と同じ日ごとの記録から、その年の日だけ足す。保存はしない）
+function kmYear(Y){try{const r=store.get('rtkm1',{})||{},sp=spotKmDays(),b=store.get('kmb1',{})||{};let t=0;
+  for(const d of new Set([...Object.keys(b),...Object.keys(r),...Object.keys(sp)]))if(String(d).startsWith(Y))t+=Math.max(+b[d]||0,Math.round(Math.max(+r[d]||0,sp[d]||0)*100)/100);
+  return Math.floor(t)}catch(e){return 0}}
+// 1年へのコメント：いちばん目立った記録で選ぶ。言い回しは人と年で決まる（開くたびに変わらない）
+function wrapComment(w){const nm=String(me.name||'');let h=7;for(const c of nm+w.Y)h=(h*31+c.charCodeAt(0))>>>0;
+  const pk=(a,k)=>a[(h+k*7)%a.length],f=n=>Number(n).toLocaleString('ja-JP'),bd=w.buddy,bn=bd?esc0(bd.p.name):'';
+  const C=[
+   [w.km/1500,[`今年は${f(w.km)}kmも走りましたね！`,`${f(w.km)}kmのドライブ、おつかれさまでした！`,`今年はたくさん走りましたね！その距離${f(w.km)}km`,`${f(w.km)}km分の景色に出会えた1年でした！`]],
+   [w.ppl/20,[`たくさんの人と出会いました！その数${w.ppl}人`,`${w.ppl}人のクルマ好きとペタッ。出会いの多い1年でしたね！`,`今年は${w.ppl}人と出会いました！`,`${w.ppl}人との出会い、どれも大切な思い出ですね！`]],
+   [w.ex/60,[`${w.ex}回もスタンプを交換しました！`,`交換${w.ex}回、すっかりペタカー!の常連ですね！`,`${w.ex}回のペタッ。にぎやかな1年でした！`]],
+   [w.sp/40,[`${w.sp}か所のスポットをめぐりました！`,`今年は${w.sp}か所、いろんな場所へ行きましたね！`,`スポット${w.sp}か所。旅の多い1年でした！`]],
+   [w.prefs/8,[`今年は${w.prefs}都道府県を走りました！`,`県境をいくつも越えた1年。${w.prefs}都道府県です！`]],
+   [bd?bd.n/8:0,[`${bn}さんとは${bd&&bd.n}日も会いました。いい相棒ですね！`,`いちばんの相棒は${bn}さん。${bd&&bd.n}日も一緒でした！`]],
+   [w.newP/15,[`はじめて会った人が${w.newP}人。新しい出会いの1年でした！`,`${w.newP}人と、はじめまして。仲間が増えましたね！`]],
+   [(w.tg+w.cir)/10,[`峠とサーキットを${w.tg+w.cir}か所。走りを楽しんだ1年でしたね！`,`峠・サーキット${w.tg+w.cir}か所、根っからの走り好きですね！`]],
+   [w.eki/15,[`道の駅を${w.eki}か所めぐりました。ご当地の味は楽しめましたか？`,`道の駅${w.eki}か所、寄り道上手な1年でした！`]],
+   [w.kira/8,[`EXを${w.kira}枚も引き当てました。強運の1年！`,`EX${w.kira}枚、キラッと輝く1年でしたね！`]],
+   [w.evs/5,[`イベントにも${w.evs}回参加しました！`,`${w.evs}つのイベントに参加。にぎやかな1年でしたね！`]]
+  ].map((x,i)=>[x[0],x[1],i]).sort((a,b)=>b[0]-a[0]);
+  const nx=w.Y+1,end=[`${nx}年も安全運転で、いいドライブを！`,`来年もたくさんペタッとしましょう！`,`${nx}年は、どこへ走りに行きますか？`,`来年も、いい出会いがありますように！`];
+  if(!(C[0][0]>=.25)){if(!w.ex&&!w.sp&&!w.km)return {t:`${nx}年は、たくさんペタッとしましょう！`,s:'スポットを巡ったり、会った人とスタンプを交換したりすると、ここに1年の記録がたまります。'};
+    return {t:pk([`ペタカー!と過ごした${w.Y}年、ありがとうございました！`,`少しずつ、思い出が増えてきましたね！`,`${w.Y}年の思い出が、ここに残っています！`],0),s:pk(end,1)}}
+  return {t:pk(C[0][1],0),s:C[1]&&C[1][0]>=.5?pk(C[1][1],1)+' '+pk(end,2):pk(end,2)}}
+const esc0=s=>String(s==null?'':s);
 // 年のまとめは12月と1月だけ出す（1月は前の年の分）。試作は ?wrap=1 でいつでも見られる
 function wrapY(){const d=new Date(),m=d.getMonth();if(m===11)return d.getFullYear();if(m===0)return d.getFullYear()-1;try{if(!window.__cloud&&new URLSearchParams(location.search).get('wrap')==='1')return d.getFullYear()}catch(e){}return 0}
 function openWrap(){
   const w=yearStats(String(wrapY()||new Date().getFullYear()));
-  openSheet(`<div class="wrap" id="wrapcard"><div class="yr">PETACAR ${w.Y}</div><h3>${esc(me.name)}さんの${w.Y}年</h3>
+  const cm=wrapComment(w);
+  openSheet(`<div class="wrap bgu" id="wrapcard" style="background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.7)),${bgCSS(me)}"><div class="yr">PETACAR ${w.Y}</div><h3>${esc(me.name)}さんの${w.Y}年</h3>
     <div class="bigs"><div><b>${w.ex}</b><span>交換</span></div><div><b>${w.ppl}</b><span>会った人</span></div><div><b>${w.sp}</b><span>スポット</span></div></div>
+    <div class="wcm"><b>${esc(cm.t)}</b><span>${esc(cm.s)}</span></div>
+    <div class="kmband"><span>今年走った距離</span><b>${w.km.toLocaleString('ja-JP')}<small>km</small></b></div>
     ${w.buddy?`<div class="buddy">${stamp(w.buddy.p,{size:56})}<div><span style="font-size:11px;opacity:.8">一番会った相棒</span><b style="display:block;font-size:16px">${esc(w.buddy.p.name)}さん</b><span style="font-size:12px">${w.buddy.n}日 会いました</span></div></div>`:''}
     <div class="row2"><div><span>はじめて会った人</span><b>${w.newP}人</b></div><div><span>図鑑に載った車種</span><b>${w.cars}車種</b></div>
      <div><span>道の駅</span><b>${w.eki}か所</b></div><div><span>峠・サーキット</span><b>${w.tg+w.cir}か所</b></div>
-     <div><span>EX</span><b>${w.kira}枚</b></div><div><span>一番交換した月</span><b>${w.topM?w.topM[0]+'月':'—'}</b></div></div>
+     <div><span>EX</span><b>${w.kira}枚</b></div><div><span>一番交換した月</span><b>${w.topM?w.topM[0]+'月':'—'}</b></div>
+     <div><span>走った都道府県</span><b>${w.prefs}</b></div><div><span>イベント</span><b>${w.evs}回</b></div></div>
     ${w.rare?`<div style="font-size:13px">今年いちばんのレア車：<b>${esc(carLabel(w.rare))}</b> ${'★'.repeat(rarity(w.rare.maker,w.rare.car))}</div>`:''}
    </div>
    <div class="row"><button class="btn sub press" data-close>閉じる</button><button class="btn press" id="wrapimg">SNS用の画像にする</button></div>
    <div id="wrapout"></div>`);
   bindClose();
-  $('#wrapimg').onclick=()=>{const url=wrapImage(w);$('#wrapout').innerHTML=`<img class="wrapimg" src="${url}" alt="${w.Y}年のまとめ画像" style="margin-top:12px"><p class="note" style="text-align:center">画像を長押し（パソコンでは右クリック）して保存できます。</p>`}
+  $('#wrapimg').onclick=async()=>{$('#wrapout').innerHTML='<p class="note" style="text-align:center">画像を作っています…</p>';const url=await wrapImage(w,cm);$('#wrapout').innerHTML=`<img class="wrapimg" src="${url}" alt="${w.Y}年のまとめ画像" style="margin-top:12px"><p class="note" style="text-align:center">画像を長押し（パソコンでは右クリック）して保存できます。</p>`}
 }
-function wrapImage(w){
+async function wrapImage(w,cm){cm=cm||wrapComment(w);
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
-  const gr=g.createLinearGradient(0,0,W*.6,H);gr.addColorStop(0,'#e8551c');gr.addColorStop(.55,'#7a2a10');gr.addColorStop(1,'#18212b');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  try{await document.fonts.ready}catch(e){}
+  const dim=await drawBg(g,W,H,me); // マイスタンプの背景（2026-12-04）
+  const sh=g.createLinearGradient(0,0,0,H);sh.addColorStop(0,`rgba(0,0,0,${.42+dim*.2})`);sh.addColorStop(1,`rgba(0,0,0,${.7+dim*.2})`);g.fillStyle=sh;g.fillRect(0,0,W,H);
   const T=(t,x,y,sz,wt='700',al='center',col='#fff',ff='"Zen Kaku Gothic New",sans-serif')=>{g.font=`${wt} ${sz}px ${ff}`;g.textAlign=al;g.fillStyle=col;g.fillText(t,x,y)};
   T('PETACAR '+w.Y,W/2,110,34,'700','center','rgba(255,255,255,.8)','"JetBrains Mono",monospace');
   T(me.name+'さんの'+w.Y+'年',W/2,200,72,'400','center','#fff','"Dela Gothic One",sans-serif');
   [[w.ex,'交換'],[w.ppl,'会った人'],[w.sp,'スポット']].forEach(([v,l],i)=>{const x=90+i*310;g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.roundRect?g.roundRect(x,260,280,220,32):g.rect(x,260,280,220);g.fill();
     T(String(v),x+140,400,110,'700','center','#fff','"JetBrains Mono",monospace');T(l,x+140,450,34)});
-  const rows=[['はじめて会った人',w.newP+'人'],['図鑑に載った車種',w.cars+'車種'],['道の駅',w.eki+'か所'],['峠・サーキット',(w.tg+w.cir)+'か所'],['EX',w.kira+'枚'],['一番交換した月',w.topM?w.topM[0]+'月':'—']];
-  rows.forEach(([l,v],i)=>{const x=90+(i%2)*465,y=540+Math.floor(i/2)*150;g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.roundRect?g.roundRect(x,y,435,124,26):g.rect(x,y,435,124);g.fill();T(l,x+30,y+48,30,'500','left','rgba(255,255,255,.8)');T(v,x+30,y+100,46,'700','left')});
-  if(w.buddy){T('一番会った相棒',W/2,1030,32,'500','center','rgba(255,255,255,.8)');T(w.buddy.p.name+'さん（'+w.buddy.n+'日）',W/2,1095,56)}
-  if(w.rare)T('今年いちばんのレア車：'+carLabel(w.rare)+' '+'★'.repeat(rarity(w.rare.maker,w.rare.car)),W/2,1190,34,'500');
+  const TF=(t,x,y,sz,wt,al,col,mw)=>{const ff=z=>`${wt} ${z}px "Zen Kaku Gothic New",sans-serif`;g.font=ff(sz);while(sz>16&&g.measureText(t).width>mw){sz-=2;g.font=ff(sz)}T(t,x,y,sz,wt,al,col)};
+  // 1年へのコメント（交換・会った人・スポットの下）
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect?g.roundRect(90,505,900,120,28):g.rect(90,505,900,120);g.fill();
+  TF(cm.t,W/2,560,40,'700','center','#fff',850);TF(cm.s,W/2,604,26,'500','center','rgba(255,255,255,.85)',850);
+  g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.roundRect?g.roundRect(90,650,900,100,28):g.rect(90,650,900,100);g.fill();
+  T('今年走った距離',130,713,32,'500','left','rgba(255,255,255,.85)');T(w.km.toLocaleString('ja-JP')+' km',950,720,60,'700','right','#fff','"JetBrains Mono",monospace');
+  const rows=[['はじめて会った人',w.newP+'人'],['図鑑に載った車種',w.cars+'車種'],['道の駅',w.eki+'か所'],['峠・サーキット',(w.tg+w.cir)+'か所'],['走った都道府県',w.prefs+''],['一番交換した月',w.topM?w.topM[0]+'月':'—']];
+  rows.forEach(([l,v],i)=>{const x=90+(i%3)*305,y=780+Math.floor(i/3)*140;g.fillStyle='rgba(0,0,0,.26)';g.beginPath();g.roundRect?g.roundRect(x,y,285,118,24):g.rect(x,y,285,118);g.fill();TF(l,x+24,y+44,26,'500','left','rgba(255,255,255,.8)',245);TF(v,x+24,y+96,44,'700','left','#fff',245)});
+  if(w.buddy){T('一番会った相棒',W/2,1105,30,'500','center','rgba(255,255,255,.8)');TF(w.buddy.p.name+'さん（'+w.buddy.n+'日）',W/2,1162,52,'700','center','#fff',900)}
+  if(w.rare)TF('今年いちばんのレア車：'+carLabel(w.rare)+' '+'★'.repeat(rarity(w.rare.maker,w.rare.car)),W/2,1232,32,'500','center','#fff',900);
   T('ペタカー! — 会ったときだけ交換できるスタンプ',W/2,1290,28,'500','center','rgba(255,255,255,.7)');
   return cv.toDataURL('image/png');
 }
