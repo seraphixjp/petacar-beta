@@ -2533,8 +2533,8 @@ async function wrapImage(w,cm){cm=cm||wrapComment(w);
   const sh=g.createLinearGradient(0,0,0,H);sh.addColorStop(0,`rgba(0,0,0,${.42+dim*.2})`);sh.addColorStop(1,`rgba(0,0,0,${.7+dim*.2})`);g.fillStyle=sh;g.fillRect(0,0,W,H);
   const T=(t,x,y,sz,wt='700',al='center',col='#fff',ff='"Zen Kaku Gothic New",sans-serif')=>{g.font=`${wt} ${sz}px ${ff}`;g.textAlign=al;g.fillStyle=col;g.fillText(t,x,y)};
   T('PETACAR '+w.Y,W/2,110,34,'700','center','rgba(255,255,255,.8)','"JetBrains Mono",monospace');
-  {g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=16;g.shadowOffsetY=4;drawLogo(g,56,50,104);g.restore()} // ロゴ（左上）
-  {let z=72;const t=me.name+'さんの'+w.Y+'年',fn=z=>`400 ${z}px "Dela Gothic One",sans-serif`;g.font=fn(z);while(z>40&&g.measureText(t).width>700){z-=2;g.font=fn(z)}
+  {g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=16;g.shadowOffsetY=4;drawLogo(g,48,40,150);g.restore()} // ロゴ（左上）
+  {let z=72;const t=me.name+'さんの'+w.Y+'年',fn=z=>`400 ${z}px "Dela Gothic One",sans-serif`;g.font=fn(z);while(z>40&&g.measureText(t).width>600){z-=2;g.font=fn(z)}
    g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=14;T(t,W/2,200,z,'400','center','#ff7438','"Dela Gothic One",sans-serif');g.restore()}
   [[w.ex,'交換'],[w.ppl,'会った人'],[w.sp,'スポット']].forEach(([v,l],i)=>{const x=90+i*310;g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.roundRect?g.roundRect(x,260,280,220,32):g.rect(x,260,280,220);g.fill();
     T(String(v),x+140,400,110,'700','center','#fff','"JetBrains Mono",monospace');T(l,x+140,450,34)});
@@ -4099,7 +4099,8 @@ function ntcPop(x,again){const P=x.pop||{};if($('#ntcpop'))return;
    <div class="u11btns">${P.go?`<button class="btn press" id="npgo">${esc(P.btn||'見てみる')}</button><button class="btn sub press" id="npx">閉じる</button>`:`<button class="btn press" id="npx">${esc(P.btn||'OK')}</button>`}</div></div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
   {const h=el.querySelector('h2');let fz=23;while(h&&h.scrollWidth>h.clientWidth+1&&fz>14){h.style.fontSize=(--fz)+'px'}} // 見出しは1行に収める
-  const close=()=>{el.classList.remove('on');setTimeout(()=>el.remove(),260)};
+  const close=()=>{el.classList.remove('on');setTimeout(()=>{el.remove();
+    if(!again&&P.then){const n=ntcList().find(y=>y.id===String(P.then)&&y.pop);if(n&&!(ntcLS('ntcpop1')||[]).includes(n.id))setTimeout(()=>ntcPop(n),350)}},260)}; // 続けて出す（pop.then）
   $('#npx').onclick=close;el.onclick=e=>{if(e.target===el)close()};
   const g=$('#npgo');if(g)g.onclick=()=>{close();const v=String(P.go);if(/^https:\/\//.test(v))window.open(v,'_blank','noopener');else if(v==='rank')openRank();else if(['me','col','sp','rw'].includes(v)){tab=v;render()}}}
 /* ペタカーランキング：順位（2026-11-28・2027年以降も同じ素材で年だけ変える） */
