@@ -2533,7 +2533,9 @@ async function wrapImage(w,cm){cm=cm||wrapComment(w);
   const sh=g.createLinearGradient(0,0,0,H);sh.addColorStop(0,`rgba(0,0,0,${.42+dim*.2})`);sh.addColorStop(1,`rgba(0,0,0,${.7+dim*.2})`);g.fillStyle=sh;g.fillRect(0,0,W,H);
   const T=(t,x,y,sz,wt='700',al='center',col='#fff',ff='"Zen Kaku Gothic New",sans-serif')=>{g.font=`${wt} ${sz}px ${ff}`;g.textAlign=al;g.fillStyle=col;g.fillText(t,x,y)};
   T('PETACAR '+w.Y,W/2,110,34,'700','center','rgba(255,255,255,.8)','"JetBrains Mono",monospace');
-  T(me.name+'さんの'+w.Y+'年',W/2,200,72,'400','center','#fff','"Dela Gothic One",sans-serif');
+  {g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=16;g.shadowOffsetY=4;drawLogo(g,56,50,104);g.restore()} // ロゴ（左上）
+  {let z=72;const t=me.name+'さんの'+w.Y+'年',fn=z=>`400 ${z}px "Dela Gothic One",sans-serif`;g.font=fn(z);while(z>40&&g.measureText(t).width>700){z-=2;g.font=fn(z)}
+   g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=14;T(t,W/2,200,z,'400','center','#ff7438','"Dela Gothic One",sans-serif');g.restore()}
   [[w.ex,'交換'],[w.ppl,'会った人'],[w.sp,'スポット']].forEach(([v,l],i)=>{const x=90+i*310;g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.roundRect?g.roundRect(x,260,280,220,32):g.rect(x,260,280,220);g.fill();
     T(String(v),x+140,400,110,'700','center','#fff','"JetBrains Mono",monospace');T(l,x+140,450,34)});
   const TF=(t,x,y,sz,wt,al,col,mw)=>{const ff=z=>`${wt} ${z}px "Zen Kaku Gothic New",sans-serif`;g.font=ff(sz);while(sz>16&&g.measureText(t).width>mw){sz-=2;g.font=ff(sz)}T(t,x,y,sz,wt,al,col)};
