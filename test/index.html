@@ -4842,7 +4842,9 @@ const ASK_MS=120000,WINDOW_MS=5000; // 振るタイミングのずれは5秒ま�
 const cellOf=p=>p?[Math.round(p.la*20)/20,Math.round(p.lo*20)/20]:null; // 約5kmのマス目。細かい位置は共有しない
 const nearCell=(a,b)=>!!a&&!!b&&Math.abs(a[0]-b[0])<=0.1&&Math.abs(a[1]-b[1])<=0.1; // どちらかの位置がわからないときは「近く」にしない（2026-10-08 遠くの人から申し込めた不具合）
 const getPos=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);
-  navigator.geolocation.getCurrentPosition(p=>{myPos={la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy,at:Date.now(),spd:p.coords.speed,ts:p.timestamp};startWatch();ok(myPos)},()=>ok(null),{enableHighAccuracy:true,timeout:8000,maximumAge:30000})});
+  navigator.geolocation.getCurrentPosition(p=>{myPos={la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy,at:Date.now(),spd:p.coords.speed,ts:p.timestamp};startWatch();geoMark(1);ok(myPos)},e=>{if(e&&e.code===1)geoMark(0);ok(null)},{enableHighAccuracy:true,timeout:8000,maximumAge:30000})});
+function geoMark(on){try{if(on)localStorage.setItem('geook1','1');else{localStorage.removeItem('geook1');localStorage.removeItem('wxgeo1')}}catch(e){}}
+function geoOK(){try{return localStorage.getItem('geook1')==='1'||localStorage.getItem('wxgeo1')==='1'}catch(e){return false}} // 前に位置が取れた端末（2026-12-05）
 async function askMotion(){try{if(typeof DeviceMotionEvent==='undefined'){motionOK=false;return}
   if(typeof DeviceMotionEvent.requestPermission==='function')motionOK=(await DeviceMotionEvent.requestPermission())==='granted';else motionOK=true}catch(e){motionOK=false}}
 // 審査用アカウント（招待リストに demo:true）だけに出る、1人で交換を試せる相手
@@ -5070,7 +5072,7 @@ function startWatch(){if(watchId!=null||!navigator.geolocation||document.hidden)
   watchId=navigator.geolocation.watchPosition(onPos,e=>{if(e.code===1)stopWatch()},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}
 function stopWatch(){if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null}
 document.addEventListener('visibilitychange',()=>document.hidden?stopWatch():startWatch());
-try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')startWatch();s.onchange=()=>{if(s.state==='granted')startWatch();else stopWatch()}}).catch(()=>{})}catch(e){} // 2026-11-20 あとから許可した時も（ひまり指摘）
+try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted'||geoOK())startWatch();s.onchange=()=>{if(s.state==='granted')startWatch();else if(s.state==='denied')stopWatch()}}).catch(()=>{if(geoOK())startWatch()})}catch(e){if(geoOK())startWatch()} // 2026-11-20 あとから許可した時も（ひまり指摘）
 function arrive(x){arrived.add(x.id);buzz([250,120,250]);sfx.chime(); // 運転中でも気づけるよう、長めに2回震わせる（2026-10-08 鈴木さん）
   if(PASSCAT[x.cat]||settings.autoIn){ // 自動記録オン（開いている間）も、ここでそのまま押す // 峠・橋・道は停まる場所がないので、通過で印を押す（運転中に画面を触らせない）
     if(spotlog.some(v=>v.id===x.id&&v.d===today()))return;
@@ -5153,7 +5155,7 @@ const OPEN_MS=300000;
 function fillOpen(){const mine=liveMap[C.uid];
   openNear=settings.showOpen&&mine?Object.entries(liveMap).filter(([id,x])=>id!==C.uid&&x.until>Date.now()&&!blocked.has(id)&&POOL.some(p=>p.id===id)&&nearCell(mine.cell,x.cell)).map(([id])=>id):[]}
 const posIfAllowed=async()=>{if(myPos&&Date.now()-myPos.at<600000)return myPos;
-  try{const st=await navigator.permissions.query({name:'geolocation'});if(st.state!=='granted')return null}catch(e){return null}return getPos()};
+  try{const st=await navigator.permissions.query({name:'geolocation'});if(st.state!=='granted'&&!geoOK())return null}catch(e){if(!geoOK())return null}return getPos()};
 let presBusy=false;
 async function presence(force){
   if(presBusy||document.hidden||nearOn()||curParty)return;
@@ -5205,8 +5207,16 @@ setInterval(()=>{if(document.hidden)return;
   // 会場の近く（20km以内）にいるか、チェックインの途中・最中は、止まっていても位置を取り直す（許可済みのときだけ。許可を聞く画面は出さない）
   const near=myPos&&evDist(myPos)<20000;
   if((ci.state!=='far'||near)&&(!myPos||Date.now()-myPos.at>30000)){
-    try{navigator.permissions.query({name:'geolocation'}).then(st=>st.state==='granted'?getPos():null).then(()=>onEvPos(),()=>onEvPos())}catch(e){onEvPos()}}
+    try{navigator.permissions.query({name:'geolocation'}).then(st=>st.state==='granted'||geoOK()?getPos():null).then(()=>onEvPos(),()=>onEvPos())}catch(e){(geoOK()?getPos():Promise.resolve()).then(()=>onEvPos(),()=>onEvPos())}}
   else onEvPos()},20000);
+// チェックイン待ち（5分）の間だけ画面を消さない（2026-12-05 鈴木さん）。アプリ＝SpotFence.keepAwake、Web＝Wake Lock
+let evAw=false,evWL=null;
+function evAwake(){const on=ci.state==='arriving'&&!document.hidden&&evPhase()==='open';if(on===evAw)return;evAw=on;
+  const SFp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpotFence;
+  if(SFp&&SFp.keepAwake){if(!on&&typeof smMap!=='undefined'&&smMap)return;try{Promise.resolve(SFp.keepAwake({on})).catch(()=>{})}catch(e){}return}
+  try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{evWL=l},()=>{});else if(!on&&evWL){evWL.release().catch(()=>{});evWL=null}}catch(e){}}
+{const f=onEvPos;onEvPos=function(){const r=f.apply(this,arguments);try{evAwake()}catch(e){}return r}}
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden){evAw=false;evWL=null}else evAwake()}catch(e){}});
 function evCard(){const E=evE(),ph=evPhase();if(!E||ph==='none'||(ph==='over'&&ci.state!=='in'))return '';
   const bg=`background:linear-gradient(180deg,rgba(6,10,18,.2),rgba(6,10,18,.86) 70%),url(${E.bg||'bg/pa.jpg'}) center 35%/cover`;
   const when=`${fmtD(E.date||jstNow().slice(0,10))} ${evDay()?evDay().open+'–'+evDay().close:(E.hours||'')}`,perk='チェックイン中に交換したスタンプには、イベント名入りの限定のフチが付き、EXの確率も2倍になります。';
