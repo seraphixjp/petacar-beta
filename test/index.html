@@ -987,7 +987,7 @@ const EVENTS={
   haruna:{name:'榛名湖 ミーティング',short:'HARUNA LAKE MEETING',c1:'#26466e',c2:'#bfd6f2'},
   ota:{name:'スバルMEETING太田 2026',short:'SUBARU MEETING OTA 2026',c1:'#14305a',c2:'#e9b949',radius:500,hours:'10:00–15:00',close:'15:00'},
   sfm26:{name:'SUBARU FAN MEETING 2026',short:'SUBARU FAN MEETING 2026',c1:'#0f2f6b',c2:'#e9b949',radius:1000,hours:'9:00–15:00',open:'09:00',close:'15:00',date:'2026-12-06',la:36.2990,lo:139.3865,venue:'SUBARU 群馬製作所 本工場',bg:'bg/sfm26.jpg'},
-  tas27:{name:'東京オートサロン2027',short:'TOKYO AUTO SALON 2027',c1:'#15171c',c2:'#e3262e',radius:500,hours:'9:00–19:00（17日は18:00まで）',days:{'2027-01-15':['09:00','19:00'],'2027-01-16':['09:00','19:00'],'2027-01-17':['09:00','18:00']},la:35.6479,lo:140.0345,venue:'幕張メッセ',bg:'bg/tas27.jpg',ban:'2027-01-01',when:'1月15日（金）〜17日（日）'}
+  tas27:{name:'東京オートサロン2027',short:'TOKYO AUTO SALON 2027',c1:'#15171c',c2:'#e3262e',radius:500,hours:'9:00–19:00（17日は18:00まで）',days:{'2027-01-15':['09:00','19:00'],'2027-01-16':['09:00','19:00'],'2027-01-17':['09:00','18:00']},la:35.6479,lo:140.0345,venue:'幕張メッセ',bg:'bg/tas27.jpg',ban:'2027-01-01',when:'1月15日（金）〜17日（日）',booth:'コンプレッシブチューニング×ウェルパインのブース',shop:'tas27booth'}
 };
 // テストURL・試作版だけ、localStorage の evForce（イベントID）・evNow（日本時間 '2027-01-16T10:00'）で確認できる（2026-12-04）
 function evTest(k){try{if(!/\/test\//.test(location.pathname)&&window.__cloud)return null;return localStorage.getItem(k)}catch(e){return null}}
@@ -1160,6 +1160,7 @@ const BADGES=[
   {k:'ekifull',m:'',ic:'pin',num:'',t:'ご当地パスポート',s:'どこか1つの都道府県の道の駅をすべて制覇',f:s=>s.ekiFull||0,g:1,tier:'go',add:1},
   {k:'day30',m:'',ic:'people',num:'30',t:'伝説のオフ会',s:'1日に30人と交換',f:s=>s.dayMax||0,g:30,tier:'pt',add:1},
   {k:'tas',m:'',ic:'flag',num:'TAS',t:'東京オートサロン！',s:'東京オートサロンの会場でチェックイン',f:s=>s.tas||0,g:1,tier:'pt',add:1}, // 2026-12-04 鈴木さん：イベントチェックインで獲得
+  {k:'tasbo',m:'',ic:'crown',num:'TAS',t:'オートサロン公式スタンプ',s:'東京オートサロンのコンプレッシブチューニング×ウェルパインのブースで、公式協力店のストアスタンプをもらう',f:s=>s.tasbo||0,g:1,tier:'pt',add:1}, // 2026-12-05 鈴木さん：ブースのストアスタンプ（上乗せ）
   {k:'jin1',m:'',ic:'torii',num:'1',t:'ドライブの安全祈願',s:'神社のスポットを記録',f:s=>s.jin||0,g:1,tier:'br',add:1},
   {k:'jin10',m:'',ic:'torii',num:'10',t:'御朱印ドライバー',s:'別々の神社を10社',f:s=>s.jin||0,g:10,tier:'si',add:1},
   {k:'jin50',m:'',ic:'torii',num:'50',t:'八百万の巡礼者',s:'別々の神社を50社',f:s=>s.jin||0,g:50,tier:'go',add:1},
@@ -1510,7 +1511,7 @@ const pct=x=>(Math.round(x*1000)/10)+'%'; // 3.5% のような小数も出す（
 // サポーターだった暦月（JST）。サポーター中に開いた月だけ足していく
 const supMonths=()=>{let L=store.get('supMon',[]);if(!Array.isArray(L))L=[];if(supOn(me)){const m=new Date(Date.now()+9*3600e3).toISOString().slice(0,7);if(!L.includes(m)){L=[...L,m].slice(-240);store.set('supMon',L)}}return L.length};
 const myStats=()=>{const ppl=met();return hiMerge({supm:supMonths(),tas:evciHas('tas'),ex:log.length,ppl:ppl.length,prefs:new Set(ppl.map(i=>person(i).pref).filter(x=>PREFS.includes(x))).size,same:ppl.filter(i=>person(i).maker===me.maker&&person(i).car===me.car).length,
-  best:Math.max(0,...ppl.map(daysWith)),kira:log.filter(l=>l.kira).length,evs:new Set(log.filter(l=>l.ev).map(l=>l.ev)).size,days:new Set(log.map(l=>l.d)).size,passp:new Set(passLog.map(x=>x.pid)).size,offd:new Set(log.filter(l=>l.off||(person(l.pid)||{}).official).map(l=>l.d)).size,mk:new Set(ppl.map(i=>person(i).maker).filter(m=>m&&m!=='その他')).size,...exStats(),...zukanStats(),...spotStats(),ttl:ttlIdx(),job:jobIdx(),setc:setCount(),crs:courseDone(),km:(()=>{try{return Math.floor(kmSum())}catch(e){return 0}})()})}; // km＝総移動距離（2026-11-18）。kmSum は後ろで定義されるので、読み込み途中に呼ばれても落ちないように
+  best:Math.max(0,...ppl.map(daysWith)),kira:log.filter(l=>l.kira).length,evs:new Set(log.filter(l=>l.ev).map(l=>l.ev)).size,days:new Set(log.map(l=>l.d)).size,passp:new Set(passLog.map(x=>x.pid)).size,offd:new Set(log.filter(l=>l.off||(person(l.pid)||{}).official).map(l=>l.d)).size,tasbo:(()=>{try{return shopDays('tas27booth')?1:0}catch(e){return 0}})(),mk:new Set(ppl.map(i=>person(i).maker).filter(m=>m&&m!=='その他')).size,...exStats(),...zukanStats(),...spotStats(),ttl:ttlIdx(),job:jobIdx(),setc:setCount(),crs:courseDone(),km:(()=>{try{return Math.floor(kmSum())}catch(e){return 0}})()})}; // km＝総移動距離（2026-11-18）。kmSum は後ろで定義されるので、読み込み途中に呼ばれても落ちないように
 /* 交換の記録から：dayMax 1日の最多人数 / sameMk 同じメーカー / rare 金色 / myCars 自分の車 / months 暦月 / gapMax 再会までの最長 */
 function gpMaxOf(ls){const m={};ls.forEach(l=>{if(l.gp)(m[l.gp]=m[l.gp]||new Set()).add(l.pid)});return Math.max(0,...Object.values(m).map(x=>x.size))}
 function exStats(){const byD={},byP={};log.forEach(l=>{(byD[l.d]=byD[l.d]||new Set()).add(l.pid);(byP[l.pid]=byP[l.pid]||new Set()).add(l.d)});
@@ -2216,7 +2217,7 @@ const views={
   ${passCard()}
   ${questCard()}
   ${tripCard()}
-  ${evBan()?(k=>{const E=EVENTS[k];return `<button class="yrcard trip press" id="evbanb" data-ev="${k}" style="background-image:linear-gradient(90deg,rgba(12,12,16,.94) 0%,rgba(12,12,16,.7) 50%,rgba(12,12,16,.2) 100%),url(&quot;${E.bg}&quot;)"><span class="yk" style="color:#ff6a6a">EVENT CHECK-IN</span><b>${esc(E.name)}</b><span class="ys">${esc(E.when||'')} · ${esc(E.venue)}<br>会場でチェックインするとプラチナのリワード</span><span class="ya" aria-hidden="true">›</span></button>`})(evBan()):wrapY()?`<button class="yrcard press" id="wrapb" style="margin-top:10px"><span class="yk">PETACAR ${wrapY()}</span><b>${wrapY()}年のまとめ</b><span class="ys">この1年の出会いとスポットを振り返る</span><span class="ya" aria-hidden="true">›</span></button>`:''}
+  ${evBan()?(k=>{const E=EVENTS[k];return `<button class="yrcard trip press" id="evbanb" data-ev="${k}" style="background-image:linear-gradient(90deg,rgba(12,12,16,.94) 0%,rgba(12,12,16,.7) 50%,rgba(12,12,16,.2) 100%),url(&quot;${E.bg}&quot;)"><span class="yk" style="color:#ff6a6a">EVENT CHECK-IN</span><b>${esc(E.name)}</b><span class="ys">${esc(E.when||'')} · ${esc(E.venue)}<br>${E.booth?'会場でチェックイン＋ブースで公式スタンプ':'会場でチェックインするとプラチナのリワード'}</span><span class="ya" aria-hidden="true">›</span></button>`})(evBan()):wrapY()?`<button class="yrcard press" id="wrapb" style="margin-top:10px"><span class="yk">PETACAR ${wrapY()}</span><b>${wrapY()}年のまとめ</b><span class="ys">この1年の出会いとスポットを振り返る</span><span class="ya" aria-hidden="true">›</span></button>`:''}
   ${evCard()?'<div class="sec">イベント</div>'+evCard():''}
   <div class="sec hsec">最近の交換<button class="seclink" id="allrec">すべて見る ›</button></div>
   <div class="list">${log.slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4).map(l=>{const p=person(l.pid);return `<button class="li press" data-p="${p.id}">${stamp(p,{size:44,ev:l.ev,sz:l.sz,fr:l.fr,kira:l.kira,rare:l.rare,v:l.v,im:l.im,rg:l.rg})}<div class="t"><b>${supM(p)}${esc(p.name)} ${l.kira?'<span class="tag kira">EX</span>':l.rare?'<span class="tag rare">レア</span>':''}</b><span>${esc(placeOf(l))}</span></div><span class="d">${fmtD(l.d)}</span></button>`}).join('')}</div>`;
@@ -2726,7 +2727,8 @@ const SHOP_DWELL=5*60e3; // 本番の滞在時間。試作の「着いたこと�
 let SHOPS=[ // 試作の見本（架空の店）。ベータでは運営が Firestore の shops に登録した店に置き換わる
  {id:'demo1',name:'見本ガレージ珈琲',short:'SAMPLE GARAGE COFFEE',pref:'群馬',ad:'群馬県甘楽郡甘楽町（見本）',la:36.2433,lo:138.9216,r:100,c1:'#6b2a17',c2:'#f4d7a1',hours:'10:00–18:00（火曜休み）',note:'駐車場8台。空ぶかし・長時間の駐車はご遠慮ください',mark:'G'},
  {id:'demo2',name:'見本タイヤセンター',short:'SAMPLE TIRE CENTER',pref:'群馬',ad:'群馬県富岡市（見本）',la:36.2597,lo:138.8897,r:100,c1:'#14402c',c2:'#bfe6a8',hours:'9:00–19:00',note:'駐車場は店の前の4台だけです',mark:'T'},
- {id:'demo3',name:'見本カーケア工房',short:'SAMPLE CAR CARE',pref:'群馬',ad:'群馬県高崎市（見本）',la:36.3219,lo:139.0033,r:100,c1:'#1d2f6b',c2:'#c9d6ff',hours:'10:00–17:00',note:'',mark:'C'}];
+ {id:'demo3',name:'見本カーケア工房',short:'SAMPLE CAR CARE',pref:'群馬',ad:'群馬県高崎市（見本）',la:36.3219,lo:139.0033,r:100,c1:'#1d2f6b',c2:'#c9d6ff',hours:'10:00–17:00',note:'',mark:'C'},
+ {id:'tas27booth',name:'コンプレッシブ×ウェルパイン',short:'COMPRESSIVE x WELLPINE',pref:'千葉',ad:'幕張メッセ 東京オートサロン2027（試作の見本）',la:35.6479,lo:140.0345,r:150,c1:'#15171c',c2:'#ff7438',hours:'1月15日〜17日 9:00–19:00（17日は18:00まで）',note:'東京オートサロン2027のブース',mark:'C'}];
 let shoplog=store.get('shop2',[])||[];const saveShop=()=>store.set('shop2',shoplog);
 const shopDays=id=>shoplog.filter(v=>v.id===id).length;
 const shopToday=id=>shoplog.some(v=>v.id===id&&v.d===today());
@@ -5206,7 +5208,7 @@ function evCard(){const E=evE(),ph=evPhase();if(!E||ph==='none'||(ph==='over'&&c
   const bg=`background:linear-gradient(180deg,rgba(6,10,18,.2),rgba(6,10,18,.86) 70%),url(${E.bg||'bg/pa.jpg'}) center 35%/cover`;
   const when=`${fmtD(E.date||jstNow().slice(0,10))} ${evDay()?evDay().open+'–'+evDay().close:(E.hours||'')}`,perk='チェックイン中に交換したスタンプには、イベント名入りの限定のフチが付き、EXの確率も2倍になります。';
   if(ci.state==='in')return `<div class="evcard" style="${bg}"><div class="eh"><span class="pulse" style="width:8px;height:8px;border-radius:50%;background:#7dffb0"></span>チェックイン中</div><b>${esc(E.name)}</b>
-    <div class="note">交換したスタンプには限定のフチが付き、EXの確率も2倍です。${esc(evClose())}まで。</div>
+    <div class="note">交換したスタンプには限定のフチが付き、EXの確率も2倍です。${esc(evClose())}まで。${E.booth?`<br><b>${esc(E.booth)}</b>に5分いると、公式協力店のストアスタンプとプラチナのリワードがもらえます。`:''}</div>
     <button class="btn ghost press" id="ckout">チェックアウト</button></div>`;
   if(ci.state==='arriving'){const f=Math.min(1,(Date.now()-ci.t0)/EV_DWELL),left=Math.max(1,Math.ceil((EV_DWELL-(Date.now()-ci.t0))/60000));
     return `<div class="evcard" style="${bg}"><div class="eh">会場の範囲内です</div><b>${esc(E.name)}</b>
