@@ -2047,7 +2047,7 @@ const supPaid=p=>!!(p&&typeof p.sup==='number'&&p.sup>Date.now());
 const fitNm=()=>{const t=document.querySelector('#nmb .nmt');if(!t)return;let f=22;t.style.fontSize='';while(f>13&&t.scrollWidth>t.clientWidth+1){f--;t.style.fontSize=f+'px'}};
 const supOn=p=>supPaid(p)||!!(p&&p===me&&me.official); // 公式アカウントは課金なしでサポーター機能をすべて使える（青い星は付けない・2026-11-15）
 const SUPB='<span class="supb" title="ペタカー!サポーター" role="img" aria-label="サポーター"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#1d6fe0"/><path d="M8 3.1l1.45 2.95 3.25.47-2.35 2.29.56 3.24L8 10.53l-2.91 1.52.56-3.24L3.3 6.52l3.25-.47z" fill="#fff"/></svg></span>';
-const supM=p=>supPaid(p)?SUPB:'';
+const supM=p=>supPaid(p)&&!p.official?SUPB:''; // 公式アカウントには付けない（2026-12-05 鈴木さん）
 const OFFB='<span class="offb" title="運営が本人確認した公式アカウント"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.5 8.3l3 3 6-6.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>公式</span>';
 const curV=p=>p.vers?p.vers.length:(p.ver||1);
 const vOf=(p,l)=>l&&l.v?l.v:curV(p);
