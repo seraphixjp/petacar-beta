@@ -2528,9 +2528,12 @@ function openWrap(){
    <div class="row"><button class="btn sub press" data-close>閉じる</button><button class="btn press" id="wrapimg">SNS用の画像にする</button></div>
    <div id="wrapout"></div>`);
   bindClose();
-  $('#wrapimg').onclick=async()=>{$('#wrapout').innerHTML='<p class="note" style="text-align:center">画像を作っています…</p>';const url=await wrapImage(w,cm);$('#wrapout').innerHTML=`<img class="wrapimg" src="${url}" alt="${w.Y}年のまとめ画像" style="margin-top:12px"><p class="note" style="text-align:center">画像を長押し（パソコンでは右クリック）して保存できます。</p>`}
+  $('#wrapimg').onclick=async()=>{const bt=$('#wrapimg');bt.disabled=true;const t0=bt.textContent;bt.textContent='画像を作っています…';
+    try{const cv=await wrapImage(w,cm,1),b=await new Promise(ok=>cv.toBlob(ok,'image/png'));bt.disabled=false;bt.textContent=t0;if(!b){toast('画像を作成できませんでした。もう一度お試しください。');return}
+      closeSheet();setTimeout(()=>openImageSheet(b,{title:`${w.Y}年のまとめをシェア`,name:`petacar-${w.Y}.png`,text:wrapShareText(w,cm),back:openWrap}),260)}
+    catch(e){console.warn(e);bt.disabled=false;bt.textContent=t0;toast('画像を作成できませんでした。もう一度お試しください。')}}; // 保存・シェアは旅のしおりと同じ画面で（2026-12-05）
 }
-async function wrapImage(w,cm){cm=cm||wrapComment(w);
+async function wrapImage(w,cm,asCanvas){cm=cm||wrapComment(w);
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   try{await document.fonts.ready}catch(e){}
   const dim=await drawBg(g,W,H,me); // マイスタンプの背景（2026-12-04）
@@ -2553,7 +2556,7 @@ async function wrapImage(w,cm){cm=cm||wrapComment(w);
   if(w.buddy){T('一番会った相棒',W/2,1105,30,'500','center','rgba(255,255,255,.8)');TF(w.buddy.p.name+'さん（'+w.buddy.n+'日）',W/2,1162,52,'700','center','#fff',900)}
   if(w.rare)TF('今年いちばんのレア車：'+carLabel(w.rare)+' '+'★'.repeat(rarity(w.rare.maker,w.rare.car)),W/2,1232,32,'500','center','#fff',900);
   T('ペタカー! — 会ったときだけ交換できるスタンプ',W/2,1290,28,'500','center','rgba(255,255,255,.7)');
-  return cv.toDataURL('image/png');
+  return asCanvas?cv:cv.toDataURL('image/png');
 }
 /* SNSシェア用のプロフィール画像（2026-10-08 鈴木さん）：プロフィール・リワードの合計・交換回数・レア度の高いリワード6個 */
 const SHARE_STORE='https://apps.apple.com/jp/app/id6820120031'; // Android版を公開したら、ストア共通のページに替える
@@ -3348,6 +3351,8 @@ function openImageSheet(blob,o){const url=URL.createObjectURL(blob);
   $('#imSave').onclick=()=>saveImage(blob,o.name);
   $('#imShare').onclick=()=>shareImageFile(blob,o.name,($('#imText')||{}).value||o.text)}
 /* --- 紹介文（SNSに投稿する文） --- */
+function wrapShareText(w,cm){const km=w.km>=1?`🚗 ${w.km.toLocaleString('ja-JP')}km 走りました`:'';
+  return [`ペタカー!で振り返る、わたしの${w.Y}年🚗✨`,cm&&cm.t||'',`🤝 ${w.ppl}人と${w.ex}回スタンプ交換`,`📍 ${w.sp}か所をめぐりました`,km,'#ペタカー!',SHARE_STORE].filter(Boolean).join('\n')}
 function tripShareText(t){const d=t.d,km=t.km>=1?(t.km<10?t.km.toFixed(1):Math.round(t.km))+'km':'',names=t.spots.slice(0,3).map(v=>SP(v.id).n.replace(/^道の駅\s*/,'道の駅'));
   const head=`${+d.slice(5,7)}/${+d.slice(8)}（${wdOf(d)}）の旅しおり🚗`;
   const body=[t.prefs.length?`${t.prefs.slice(0,3).join('・')}を${km?km+'走って':'めぐって'}、${t.spots.length}か所に立ち寄りました。`:'',names.length?`📍${names.join(' → ')}${t.spots.length>3?' ほか':''}`:'',
