@@ -1690,7 +1690,8 @@ function openSpotMap(focusId){
     smMap=L.map('smapc',{zoomControl:false,preferCanvas:true,minZoom:5,maxZoom:18,worldCopyJump:false,maxBounds:[[18,118],[50,160]]});
     smRd=L.canvas({padding:.3,tolerance:TOUCHY?12:6});smBase(L);
     smMap.attributionControl.setPrefix(false);
-    smMap.on('click',()=>smCard(null));
+    smMap.on('click',()=>{if(Date.now()-smTapAt<700)return;smCard(null)});
+    smTapCatch(L);
     smMap.on('zoomend',smZoomCls);smZoomCls();smMap.on('moveend',smStDraw);
     smMap.on('dragstart',()=>smSetFollow(false));
     const f=focusId&&SP(focusId);smFollow=!f; // スポットから開いたときは、そのスポットを見せる
@@ -1735,8 +1736,20 @@ function smStDraw(){
   if(spotCat!=='all'||smMap.getZoom()<12)return;
   const L=window.L,b=smMap.getBounds().pad(.2),vis=spotSet();smSt=L.layerGroup().addTo(smMap);
   SPOTS.forEach(x=>{if(x.cat!=='st'||x.la==null||!b.contains([x.la,x.lo]))return;const on=vis.has(x.id);
-    L.circleMarker([x.la,x.lo],{renderer:smRd,radius:4,weight:1.5,color:CAT.st.c,fillColor:on?'#9aa0a6':'#fff',fillOpacity:1,opacity:1}).on('click',e=>{L.DomEvent.stopPropagation(e);smCard(x.id)}).addTo(smSt)});
+    L.circleMarker([x.la,x.lo],{renderer:smRd,radius:4,weight:1.5,color:CAT.st.c,fillColor:on?'#9aa0a6':'#fff',fillOpacity:1,opacity:1}).on('click',e=>{L.DomEvent.stopPropagation(e);if(Date.now()-smTapAt<700)return;smCard(x.id)}).addTo(smSt)._spid=x.id});
   if(smSt.bringToBack)smSt.bringToBack()}
+/* 点に当たらなかったタップも拾う（2026-12-06 iPhoneでタップしづらいのが再発）：
+   短く触って離したら、離した位置から一番近い点を開く。数字の丸・ボタン・カードの上は今まで通り */
+let smTapAt=0;
+function smTapCatch(L){const c=smMap&&smMap.getContainer();if(!c||c._smtap)return;c._smtap=1;let s=null;
+  c.addEventListener('pointerdown',e=>{s=e.isPrimary&&e.button<=0?{x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
+  c.addEventListener('pointercancel',()=>{s=null},true);
+  c.addEventListener('pointerup',e=>{const a=s;s=null;if(!a||!smMap||Date.now()-a.t>600||Math.hypot(e.clientX-a.x,e.clientY-a.y)>14)return;
+    const tg=e.target;if(tg&&tg.closest&&tg.closest('.smcl,.leaflet-control,button,a,#smcard,#smlist,#smrtbar'))return;
+    const r=c.getBoundingClientRect(),p=L.point(e.clientX-r.left,e.clientY-r.top);let best=null,bd=TOUCHY?28:16;
+    const chk=m=>{if(!m._spid)return;const d=smMap.latLngToContainerPoint(m.getLatLng()).distanceTo(p);if(d<bd){bd=d;best=m._spid}};
+    try{smMk.forEach(m=>{if(m._map&&m._icon)chk(m)});if(smSt)smSt.eachLayer(chk)}catch(err){return}
+    if(best){smTapAt=Date.now();smCard(best)}},true)}
 /* 地図の縮尺に合わせて点の大きさを切り替える（今までの丸と同じ大きさ。2026-11-18） */
 function smZoomCls(){if(!smMap)return;const z=smMap.getZoom();smMap.getContainer().dataset.zb=z<=7?0:z<=9?1:2}
 /* この辺りの一覧（2026-11-18）：見えている範囲のスポットを近い順に */
@@ -1763,7 +1776,7 @@ function smDraw(fit){
   const add=x=>{const on=vis.has(x.id),c=CAT[x.cat];
     // 種類のアイコン（大きさは地図の縮尺ごとに CSS で今までの丸と同じに）。行ったところは灰色、まだのところは種類の色
     const m=L.marker([x.la,x.lo],{icon:L.divIcon({className:'smpk',html:`<i class="mk${on?' on':''}${W.has(x.id)?' w':''}" style="--c:${on?'#9aa0a6':c.c}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.ic]||''}</svg></i>`,iconSize:[36,36],iconAnchor:[18,18]}),keyboard:false,zIndexOffset:on?-100:0})
-     .on('click',e=>{L.DomEvent.stopPropagation(e);smCard(x.id)});smMk.push(m);(on||!cl?smLayer:cl).addLayer(m)};
+     .on('click',e=>{L.DomEvent.stopPropagation(e);if(Date.now()-smTapAt<700)return;smCard(x.id)});m._spid=x.id;smMk.push(m);(on||!cl?smLayer:cl).addLayer(m)};
   list.filter(x=>!vis.has(x.id)).forEach(add);if(!smOnly)list.filter(x=>vis.has(x.id)).forEach(add); // 行ったところを上に。絞り込み中は行っていないところだけ
   const n=list.filter(x=>vis.has(x.id)).length;
   $('#smleg').innerHTML=`<span><i style="background:#9aa0a6;box-shadow:0 0 0 2px #fff"></i>行った ${n}</span><span><i style="background:var(--accent);box-shadow:0 0 0 1.5px #fff;width:7px;height:7px"></i>まだ ${list.length-n}</span><button class="smonly press" id="smOnly" aria-pressed="${smOnly}">行っていないところだけ</button>`;
@@ -4693,7 +4706,7 @@ function provText(){const p=(C.providers&&C.providers())||[];const n=p.map(x=>x=
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="guide"><div class="t"><b>コミュニティガイドライン</b><span>安全に交換するためのルール</span></div><span class="val">›</span></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="contact"><div class="t"><b>お問い合わせ・不具合の報告</b></div><span class="val">›</span></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="credits"><div class="t"><b>データと素材の出典</b></div><span class="val">›</span></button>
-     <div class="srow"><div class="t"><b>バージョン</b></div><span class="val" style="font-family:var(--mono)">Web版・12/05更新</span></div></div>
+     <div class="srow"><div class="t"><b>バージョン</b></div><span class="val" style="font-family:var(--mono)">Web版・12/06更新</span></div></div>
    <div class="sec">アカウント</div>
    <div class="set"><div class="srow"><div class="t"><b>ログイン方法</b><span>${provText()}</span></div></div>${linkRows()}
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" id="logout"><div class="t"><b>ログアウト</b></div></button>
