@@ -1496,7 +1496,9 @@ let ci={state:'far',t0:0};
 let evci=store.get('evci1',[]);if(!Array.isArray(evci))evci=[];
 const evciHas=p=>evci.some(x=>x&&String(x.ev||'').startsWith(p))?1:0;
 function evciAdd(ev,d){if(evci.some(x=>x&&x.ev===ev&&x.d===d))return;evci=[...evci,{ev,d,t:Date.now()}].slice(-200);store.set('evci1',evci)}
-const inEvent=()=>ci.state==='in'&&(typeof evPhase!=='function'||evPhase()==='open'); // 2026-11-20: SUBARU FAN MEETING 2026（12/6）でチェックインを有効に。開催時間を過ぎたら位置が来なくても終わり
+const inEvent=()=>(typeof evPhase!=='function'||evPhase()==='open')&&(ci.state==='in'||evHereNow()); // 2026-12-06 交換した瞬間に会場の範囲内ならイベント扱い
+function evHereNow(){try{if(ci.off||typeof evE!=='function'||!myPos||myPos.acc>300||Date.now()-myPos.at>180000)return false;const E=evE();if(!E||E.la==null||!E.radius)return false;
+  return evDist(myPos)<=E.radius+Math.min(myPos.acc,100)}catch(e){return false}} // 2026-11-20: SUBARU FAN MEETING 2026（12/6）でチェックインを有効に。開催時間を過ぎたら位置が来なくても終わり
 const nearOn=()=>Date.now()<nearUntil;
 const placeOf=l=>l.ev&&EVENTS[l.ev]?EVENTS[l.ev].name:(l.place||OUTSIDE);
 const daysWith=id=>log.filter(l=>l.pid===id).length;
@@ -2080,7 +2082,7 @@ function evCard_demo(){
   return `<div class="evcard" style="${bg}"><div class="eh">近くで開催中のイベント</div><b>${E.name}</b>
     <div class="meta">${E.hours} · 範囲 ${E.radius}m · 会場まで約2km</div>
     <button class="btn press" id="arrive">（試作）会場に着いたことにする</button>
-    <div class="note">範囲内に5分いると自動でチェックインします。通り過ぎただけでは反応しません。</div></div>`;
+    <div class="note">会場の範囲に入ると、自動でチェックインします。</div></div>`;
 }
 function bindEv_demo(){
   const a=$('#arrive');if(a)a.onclick=()=>{ci={state:'arriving',t0:Date.now()};render();clearInterval(ciTimer);ciTimer=setInterval(()=>{
@@ -5182,7 +5184,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(liveBod
 setInterval(()=>presence(),30000);setTimeout(()=>presence(true),1500);
 
 /* ===== イベントのチェックイン（2026-11-20 鈴木さん：SUBARU FAN MEETING 2026 で有効に）=====
-   開催日の開催時間内に、会場の範囲に5分いたらチェックイン（アプリを開いている間だけ。位置が3分以上届かなければ数え直す）。
+   開催日の開催時間内に、会場の範囲に入ったらすぐチェックイン（アプリを開いている間だけ。2026-12-06 5分待ちをやめた）。
    範囲から300m以上出たら（2回続けて）か、終了時刻でチェックアウト。自分でチェックアウトしたら、その日は自動では入り直さない。
    チェックイン中に交換したスタンプにはイベント名入りのフチが付き、EXの確率は2倍（showResult の inEvent()）。 */
 const EV_DWELL=300000;
@@ -5210,7 +5212,7 @@ function onEvPos(){const ph=evPhase();
   const E=evE(),d=evDist(myPos),inside=d<=E.radius+Math.min(myPos.acc,100),out=d>E.radius+300&&myPos.acc<=150,now=Date.now();
   if(ci.state==='in'){if(out){if(++evOut>=2){ci={state:'far',t0:0};evOut=0;ciSave();if(!$('#sh'))render();toast('会場の範囲を出たので、チェックアウトしました')}}else evOut=0;return}
   if(!inside){if(ci.state==='arriving'&&(out||now-(ci.seen||0)>180000)){ci={state:'far',t0:0};ciSave();if(!$('#sh'))render()}return}
-  if(ci.state!=='arriving'||now-(ci.seen||0)>180000){ci={state:'arriving',t0:now,seen:now};ciSave();if(!$('#sh'))render();return}
+  if(ci.state!=='arriving'||now-(ci.seen||0)>180000){ci={state:'arriving',t0:now-EV_DWELL,seen:now}} // 2026-12-06 範囲に入ったら即チェックイン
   ci.seen=now;
   if(now-ci.t0>=EV_DWELL){ci={state:'in',t0:ci.t0,at:now};ciSave();evciAdd(LIVE,jstNow().slice(0,10));nearby=[];if(nearOn())fillNearby();if(!$('#sh'))render();sfx.chime();buzz([40,40,80]);toast(`${E.name}にチェックインしました`)}
   else evBarUpd()}
