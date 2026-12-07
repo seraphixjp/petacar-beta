@@ -223,7 +223,7 @@ span.supb{display:inline-block!important;font-size:inherit!important;width:1.1em
 .switch[aria-checked=true]{background:var(--ok)}.switch[aria-checked=true]::after{transform:translateX(20px)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px}
 .cell{display:grid;justify-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;min-width:0}
-.cell .stamp{width:84px}
+.cell .stamp{width:84px}.cell>.stamp:not(.fr){margin:.778em} /* 縁ありと写真の中心・名前の高さをそろえる（FR_PAD と同じ） */
 .cell .n{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell .s{font:500 10.5px var(--mono);color:var(--muted)}
 .hearts{font:700 12px var(--mono);color:var(--accent)}
@@ -2032,7 +2032,7 @@ function ringText(txt,r,o){const ch=[...txt],w=ch.map(c=>c.charCodeAt(0)>255?1:.
     return c===' '?'':`<text transform="translate(${(50+rr*Math.cos(th)).toFixed(2)} ${(50+rr*Math.sin(th)).toFixed(2)}) rotate(${(th*180/Math.PI+90).toFixed(1)})">${esc(c)}</text>`}).join('')}</g>`}
 /* stamp renderer */
 let uid=0;
-const FR_HOLE=39,FR_KMAX=1.22; // 縁の絵の写真の穴をここまで広げる（サポーターの縁と同じ39%）
+const FR_HOLE=44,FR_PAD=((44/36-1)/2*7).toFixed(3); // 縁ありも写真は縁なしと同じ直径88%。縁は写真の外側へ広げる（縁の絵の穴は36%にそろえてある・2026-12-07 鈴木さん）。FR_PAD＝はみ出す分の余白（em）
 function stamp(p,o={}){
   if(o.v&&p.vers&&p.vers[o.v-1])p={...p,...p.vers[o.v-1]};
   if(o.im)p={...p,img:o.im,ring:o.rg||p.ring}; // その日に交換したスタンプ（車ごと・作り直しごと）
@@ -2053,10 +2053,10 @@ function stamp(p,o={}){
   }else if(szx)svg=seasonFrame(szx);
   else if(fr)svg=frameSvg(fr,p.ring);
   else svg=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="${p.ring}" stroke-width="3.6"/></svg>`;
-  let phs=window.PetaFrames?PetaFrames.photoStyle(svg):'',frm='';
-  if((szx||fr)&&window.PetaFrames){const h=PetaFrames.holeOf(svg);if(h&&h.r<FR_HOLE){const k=Math.min(FR_KMAX,FR_HOLE/h.r),r=h.r*k;
-    svg=svg.replace('<svg ',`<svg style="transform:scale(${k.toFixed(3)});transform-origin:${h.cx}% ${h.cy}%" `);phs=`inset:auto;left:${h.cx-r}%;top:${h.cy-r}%;width:${r*2}%;height:${r*2}%`;frm=`margin:${((k-1)/2*7).toFixed(2)}em;`}} // はみ出す分だけ余白を取って、名前などに重ならないように
-  return `<div class="stamp ${ev||off||szx||fr?'ev':''}" style="${frm}width:${size}px;font-size:${size/7}px"><img src="${p.img}" style="${phs}" alt="${esc(p.name)}のスタンプ">${o.kira?'<div class="k"></div>':o.rare?'<div class="k g"></div>':''}${svg}${o.kira?'<div class="kb">EX</div>':o.rare?'<div class="kb g">RARE</div>':''}</div>`;
+  let phs=window.PetaFrames?PetaFrames.photoStyle(svg):'',frm='',fcl='';
+  if((szx||fr)&&window.PetaFrames){const h=PetaFrames.holeOf(svg);if(h&&h.r<FR_HOLE){const k=FR_HOLE/h.r,r=h.r*k;
+    svg=svg.replace('<svg ',`<svg style="transform:scale(${k.toFixed(3)});transform-origin:${h.cx}% ${h.cy}%" `);phs=`inset:auto;left:${h.cx-r}%;top:${h.cy-r}%;width:${r*2}%;height:${r*2}%`;frm=`margin:${Math.max(+FR_PAD,(k-1)/2*7).toFixed(2)}em;`;fcl=' fr'}} // はみ出す分だけ余白を取って、名前などに重ならないように
+  return `<div class="stamp ${ev||off||szx||fr?'ev':''}${fcl}" style="${frm}width:${size}px;font-size:${size/7}px"><img src="${p.img}" style="${phs}" alt="${esc(p.name)}のスタンプ">${o.kira?'<div class="k"></div>':o.rare?'<div class="k g"></div>':''}${svg}${o.kira?'<div class="kb">EX</div>':o.rare?'<div class="kb g">RARE</div>':''}</div>`;
 }
 // サポーター：期限（ms）は課金サーバーだけが users/{uid}.sup に書く（本人は書けない）。名前の前に青丸白星
 const supPaid=p=>!!(p&&typeof p.sup==='number'&&p.sup>Date.now());
