@@ -7,6 +7,9 @@
  const seasons={ny:['HAPPY NEW YEAR','#fff0b3'],sakura:['SAKURA DRIVE','#642a3b'],summer:['SUMMER DRIVE','#062a4b'],halloween:['HALLOWEEN','#472139'],xmas:['MERRY CHRISTMAS','#fff2ba']};
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const image=(src,attrs='')=>`<image href="${escape(src)}" x="0" y="0" width="100" height="100" ${attrs}/>`;
+ // 文字の下に敷く帯（縁の絵の飾りと文字が重なるもの用・2026-12-07）。文字の弧より少し外側に、文字の幅＋両端の余白だけ描く
+ function plate(g,rx,ry,w,fill,edge){const R=1.45,ax=rx+R,ay=ry+R,len=Math.PI*(ax+ay)/2,f=Math.min(1,(w+5)/len)*100,d=`M${g.cx-ax} ${g.cy}a${ax} ${ay} 0 0 1 ${2*ax} 0`,da=`stroke-dasharray="${f.toFixed(2)} 200" stroke-dashoffset="${(-(100-f)/2).toFixed(2)}" pathLength="100" fill="none" stroke-linecap="round"`;
+  return `<path d="${d}" ${da} stroke="${edge}" stroke-width="6.4"/><path d="${d}" ${da} stroke="${fill}" stroke-width="5.4"/>`}
  function materialFrame(f,ring='#e8551c',options={}){
   if(!/^t[1-4]:(run|trip|faith|expl|charm|luck)$/.test(f))return '';
   const tier=+f[1],key=f.slice(3),id='pfa'+(++serial),asset=(tier<3?'frame_base_':'frame_t3_')+key,src=(options.base||'frames/')+asset+'.webp';
@@ -19,7 +22,10 @@
   let body=tier<3?image(src,`filter="url(#${id}material)"`):image(src);
   if(tier===4){body=`<g style="isolation:isolate">${image(src,'filter="url(#'+id+'material)"')}<g mask="url(#${id}alpha)" style="mix-blend-mode:color"><g><animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="6s" repeatCount="indefinite"/><rect x="-25" y="-25" width="150" height="150" fill="url(#${id}holo)" opacity=".82"/></g></g></g><g clip-path="url(#${id}crown)">${image(src)}</g>`;}
   const label=(tier===4?'LEGEND ':tier===3?'ACE ':'')+names[key];
-  const text=options.label===false?'':`<text font-family="Arial,Helvetica,sans-serif" font-size="4.1" font-weight="800" fill="${tier===1?'#fff':tier===4?'#241d42':'#422b0e'}" text-anchor="middle" textLength="${Math.min(label.length*2.05,48)}" lengthAdjust="spacingAndGlyphs"><textPath href="#${id}arc" startOffset="50%">${label}</textPath></text>`;
+  const tw=Math.min(label.length*2.05,48),dark=rgb.map(c=>Math.round(c*.42*255).toString(16).padStart(2,'0')).join('');
+  // 探検家は上のトゲと文字が重なるので、文字の下に帯を敷く
+  const pl=key==='expl'&&options.label!==false?plate(g,g.textRx,g.textRy,tw,...(tier===1?['#'+dark,'#'+rgb.map(c=>Math.round((c+(1-c)*.55)*255).toString(16).padStart(2,'0')).join('')]:tier===3?['#f7de8f','#9a6a12']:tier===4?['#eef4ff','#6a7fb0']:['#eceff2','#7d848d'])):'';
+  const text=options.label===false?'':pl+`<text font-family="Arial,Helvetica,sans-serif" font-size="4.1" font-weight="800" fill="${tier===1?'#fff':tier===4?'#241d42':'#422b0e'}" text-anchor="middle" textLength="${tw}" lengthAdjust="spacingAndGlyphs"><textPath href="#${id}arc" startOffset="50%">${label}</textPath></text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" data-hole-x="${g.cx}" data-hole-y="${g.cy}" data-hole-r="${Math.max(g.rx,g.ry)+.7}" aria-hidden="true"><defs><clipPath id="${id}crown"><rect x="37" width="26" height="14.5"/></clipPath><filter id="${id}material" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">${filter}</filter><mask id="${id}alpha" style="mask-type:alpha">${image(src)}</mask><linearGradient id="${id}holo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff65c9"/><stop offset=".2" stop-color="#b497ff"/><stop offset=".4" stop-color="#78ddff"/><stop offset=".6" stop-color="#82efb7"/><stop offset=".8" stop-color="#fff19a"/><stop offset="1" stop-color="#ff9478"/></linearGradient><path id="${id}arc" d="M${g.cx-g.textRx} ${g.cy}a${g.textRx} ${g.textRy} 0 0 1 ${2*g.textRx} 0"/></defs>${body}${text}</svg>`;
  }
  // サポーター限定の縁（sp:1）。文字は入れず、画像だけ
@@ -37,7 +43,9 @@
   // farther into the red enamel and keep the ends away from the petal valleys.
   const layout=key==='ny'?{...g,textRx:g.nyRx||g.rx+6,textRy:g.nyRy||g.ry+6}:g;
   const textWidth=key==='ny'?Math.min(label.length*1.8,35):Math.min(label.length*2.05,48);
-  const text=options.label===false?'':`<text font-family="Arial,Helvetica,sans-serif" font-size="${key==='ny'?3.9:4.1}" font-weight="800" fill="${colour}" text-anchor="middle" textLength="${textWidth}" lengthAdjust="spacingAndGlyphs"><textPath href="#${id}arc" startOffset="50%">${escape(label)}</textPath></text>`;
+  // ハロウィン（かぼちゃのへた）とクリスマス（ひいらぎの葉）は飾りと文字が重なるので、文字の下に帯を敷く
+  const pl={halloween:['#ffe2b0','#7a3b10'],xmas:['#a3162a','#f0c75a']}[key];
+  const text=options.label===false?'':(pl?plate(layout,layout.textRx,layout.textRy,textWidth,...pl):'')+`<text font-family="Arial,Helvetica,sans-serif" font-size="${key==='ny'?3.9:4.1}" font-weight="800" fill="${colour}" text-anchor="middle" textLength="${textWidth}" lengthAdjust="spacingAndGlyphs"><textPath href="#${id}arc" startOffset="50%">${escape(label)}</textPath></text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" data-hole-x="${g.cx}" data-hole-y="${g.cy}" data-hole-r="${Math.max(g.rx,g.ry)+.7}" aria-hidden="true"><defs><path id="${id}arc" d="M${g.cx-layout.textRx} ${g.cy}a${layout.textRx} ${layout.textRy} 0 0 1 ${2*layout.textRx} 0"/></defs>${image(src)}${text}</svg>`;
  }
  async function inlineImages(svg){
