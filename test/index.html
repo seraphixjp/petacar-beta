@@ -4761,13 +4761,18 @@ function openBg(){
   bindClose();prev();
   $$('[data-bg]').forEach(b=>b.onclick=()=>{bg={kind:'preset',id:b.dataset.bg};$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#bgctl').hidden=true;prev()});
   $('#bgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('#ferr').hidden=true;
-    loadPhoto(f,720).then(({src})=>{bg={kind:'photo',src,y:50,dim:.35};$('#bgy').value=50;$('#bgd').value=35;$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',false));$('#bgctl').hidden=false;prev()})
+    loadPhotoFit(f,1440,380000).then(({src})=>{bg={kind:'photo',src,y:50,dim:.35};$('#bgy').value=50;$('#bgd').value=35;$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',false));$('#bgctl').hidden=false;prev()})
       .catch(()=>{const er=$('#ferr');er.hidden=false;er.textContent='この写真は読み込めませんでした。スクリーンショットかJPEGの写真で試してください。'})};
   $('#bgy').oninput=e=>{bg.y=+e.target.value;prev()};
   $('#bgd').oninput=e=>{bg.dim=+e.target.value/100;prev()};
   $('#bgok').onclick=()=>{me={...me,bg,sample:false};save();closeSheet();render();toast('背景を変えました')};
 }
 
+// 背景の写真は高画質で（2026-12-07 鈴木さん）：長い辺1440pxから、保存の上限（画像1枚40万文字）に収まるまで画質→大きさの順に下げる
+async function loadPhotoFit(f,maxPx,maxLen){const im=await new Promise((ok,ng)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>ok(i);i.onerror=()=>{URL.revokeObjectURL(u);loadPhoto(f,maxPx).then(r=>{const j=new Image();j.onload=()=>ok(j);j.onerror=ng;j.src=r.src},ng)};i.src=u});
+  for(const px of [maxPx,1280,1080,900,720])for(const q of [.86,.78,.7]){const k=Math.min(1,px/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);const src=cv.toDataURL('image/jpeg',q);if(src.length<=maxLen)return {src,w,h}}
+  return loadPhoto(f,720)}
 /* photo loading: decode, downscale to maxPx, return jpeg data URL */
 function loadPhoto(f,maxPx){
   return new Promise((ok,ng)=>{
