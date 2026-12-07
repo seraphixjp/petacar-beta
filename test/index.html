@@ -1928,8 +1928,9 @@ const gotList=s=>BADGES.filter(b=>b.f(s)>=b.g);
 let pins=store.get('pins2',null);
 const PIN_MAX=8;let nearOpen=false;
 const myPins=()=>{const gl=gotList(myStats()),got=gl.map(b=>b.k);if(!pins)pins=gl.slice().sort((a,b)=>TIERS[b.tier].o-TIERS[a.tier].o).slice(0,PIN_MAX).map(b=>b.k);return pins.filter(k=>got.includes(k))};
-let settings=Object.assign({theme:'auto',pubRewards:true,pubStats:true,pubEvents:true,showSns:true,sns:['',''],eventOnly:false,autoIn:false,sound:true,reqFrom:'all',modeMin:5,showOpen:true,pass:true,route:true},store.get('set2',{}));
+let settings=Object.assign({theme:'auto',pubRewards:true,pubStats:true,pubEvents:true,showSns:true,sns:['',''],eventOnly:false,autoIn:true,sound:true,reqFrom:'all',modeMin:5,showOpen:true,pass:true,route:true},store.get('set2',{}));
 if(!settings.rtOn1){settings.route=true;settings.rtOn1=1;try{store.set('set2',settings)}catch(e){}} // 不具合でオフになった人を一度だけオンに戻す（2026-11-18）
+if(!settings.aiOn1){settings.autoIn=true;settings.aiOn1=1;try{store.set('set2',settings)}catch(e){}} // スポットの自動記録を一度だけ全員オンにする（2026-12-07 鈴木さん：初期状態はオン・既存の人も一度オンに）
 const saveSet=()=>store.set('set2',settings);
 const applyTheme=()=>{const t=settings.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
 applyTheme();
@@ -4728,7 +4729,7 @@ function provText(){const p=(C.providers&&C.providers())||[];const n=p.map(x=>x=
   let armed=false;
   if($('#reset'))$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset .danger').textContent='もう一度押すと最初に戻します';return}
     ['me2','log2','pins2','sort2','set2','spot2','colv2','fav2','seen2','news1','blk1','cls3','lv1','rwv2','qok1','qok2','pho1','setok1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
-    me=SAMPLE_ME;log=SAMPLE_LOG.slice();pins=null;pholog=[];window.__phoClear();seenB=null;colSort='love';blocked=new Set();favs=new Set();newsRead=new Set();settings={theme:'auto',pubRewards:true,pubStats:true,pubEvents:true,showSns:true,sns:['',''],eventOnly:false,autoIn:false,sound:true,reqFrom:'all',modeMin:5,showOpen:true,pass:true,route:true};
+    me=SAMPLE_ME;log=SAMPLE_LOG.slice();pins=null;pholog=[];window.__phoClear();seenB=null;colSort='love';blocked=new Set();favs=new Set();newsRead=new Set();settings={theme:'auto',pubRewards:true,pubStats:true,pubEvents:true,showSns:true,sns:['',''],eventOnly:false,autoIn:true,sound:true,reqFrom:'all',modeMin:5,showOpen:true,pass:true,route:true};
     applyTheme();closeSheet();tab='me';render();toast('最初の状態に戻しました')};
 }
 function previewMe(){
