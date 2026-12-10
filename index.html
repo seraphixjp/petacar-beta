@@ -223,7 +223,7 @@ span.supb{display:inline-block!important;font-size:inherit!important;width:1.1em
 .switch[aria-checked=true]{background:var(--ok)}.switch[aria-checked=true]::after{transform:translateX(20px)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px}
 .cell{display:grid;justify-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;min-width:0}
-.cell .stamp{width:84px}
+.cell .stamp{width:84px}.cell>.stamp:not(.fr){margin:.778em} /* 縁ありと写真の中心・名前の高さをそろえる（FR_PAD と同じ） */
 .cell .n{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell .s{font:500 10.5px var(--mono);color:var(--muted)}
 .hearts{font:700 12px var(--mono);color:var(--accent)}
@@ -1928,8 +1928,9 @@ const gotList=s=>BADGES.filter(b=>b.f(s)>=b.g);
 let pins=store.get('pins2',null);
 const PIN_MAX=8;let nearOpen=false;
 const myPins=()=>{const gl=gotList(myStats()),got=gl.map(b=>b.k);if(!pins)pins=gl.slice().sort((a,b)=>TIERS[b.tier].o-TIERS[a.tier].o).slice(0,PIN_MAX).map(b=>b.k);return pins.filter(k=>got.includes(k))};
-let settings=Object.assign({theme:'auto',pubRewards:true,pubStats:true,pubEvents:true,showSns:true,sns:['',''],eventOnly:false,autoIn:false,sound:true,reqFrom:'all',modeMin:5,showOpen:true,pass:true,route:true},store.get('set2',{}));
+let settings=Object.assign({theme:'auto',pubRewards:true,pubStats:true,pubEvents:true,showSns:true,sns:['',''],eventOnly:false,autoIn:true,sound:true,reqFrom:'all',modeMin:5,showOpen:true,pass:true,route:true},store.get('set2',{}));
 if(!settings.rtOn1){settings.route=true;settings.rtOn1=1;try{store.set('set2',settings)}catch(e){}} // 不具合でオフになった人を一度だけオンに戻す（2026-11-18）
+if(!settings.aiOn1){settings.autoIn=true;settings.aiOn1=1;try{store.set('set2',settings)}catch(e){}} // スポットの自動記録を一度だけ全員オンにする（2026-12-07 鈴木さん：初期状態はオン・既存の人も一度オンに）
 const saveSet=()=>store.set('set2',settings);
 const applyTheme=()=>{const t=settings.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
 applyTheme();
@@ -2031,7 +2032,7 @@ function ringText(txt,r,o){const ch=[...txt],w=ch.map(c=>c.charCodeAt(0)>255?1:.
     return c===' '?'':`<text transform="translate(${(50+rr*Math.cos(th)).toFixed(2)} ${(50+rr*Math.sin(th)).toFixed(2)}) rotate(${(th*180/Math.PI+90).toFixed(1)})">${esc(c)}</text>`}).join('')}</g>`}
 /* stamp renderer */
 let uid=0;
-const FR_HOLE=39,FR_KMAX=1.22; // 縁の絵の写真の穴をここまで広げる（サポーターの縁と同じ39%）
+const FR_HOLE=44,FR_PAD=((44/36-1)/2*7).toFixed(3); // 縁ありも写真は縁なしと同じ直径88%。縁は写真の外側へ広げる（縁の絵の穴は36%にそろえてある・2026-12-07 鈴木さん）。FR_PAD＝はみ出す分の余白（em）
 function stamp(p,o={}){
   if(o.v&&p.vers&&p.vers[o.v-1])p={...p,...p.vers[o.v-1]};
   if(o.im)p={...p,img:o.im,ring:o.rg||p.ring}; // その日に交換したスタンプ（車ごと・作り直しごと）
@@ -2052,10 +2053,10 @@ function stamp(p,o={}){
   }else if(szx)svg=seasonFrame(szx);
   else if(fr)svg=frameSvg(fr,p.ring);
   else svg=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="${p.ring}" stroke-width="3.6"/></svg>`;
-  let phs=window.PetaFrames?PetaFrames.photoStyle(svg):'',frm='';
-  if((szx||fr)&&window.PetaFrames){const h=PetaFrames.holeOf(svg);if(h&&h.r<FR_HOLE){const k=Math.min(FR_KMAX,FR_HOLE/h.r),r=h.r*k;
-    svg=svg.replace('<svg ',`<svg style="transform:scale(${k.toFixed(3)});transform-origin:${h.cx}% ${h.cy}%" `);phs=`inset:auto;left:${h.cx-r}%;top:${h.cy-r}%;width:${r*2}%;height:${r*2}%`;frm=`margin:${((k-1)/2*7).toFixed(2)}em;`}} // はみ出す分だけ余白を取って、名前などに重ならないように
-  return `<div class="stamp ${ev||off||szx||fr?'ev':''}" style="${frm}width:${size}px;font-size:${size/7}px"><img src="${p.img}" style="${phs}" alt="${esc(p.name)}のスタンプ">${o.kira?'<div class="k"></div>':o.rare?'<div class="k g"></div>':''}${svg}${o.kira?'<div class="kb">EX</div>':o.rare?'<div class="kb g">RARE</div>':''}</div>`;
+  let phs=window.PetaFrames?PetaFrames.photoStyle(svg):'',frm='',fcl='';
+  if((szx||fr)&&window.PetaFrames){const h=PetaFrames.holeOf(svg);if(h&&h.r<FR_HOLE){const k=FR_HOLE/h.r,r=h.r*k;
+    svg=svg.replace('<svg ',`<svg style="transform:scale(${k.toFixed(3)});transform-origin:${h.cx}% ${h.cy}%" `);phs=`inset:auto;left:${h.cx-r}%;top:${h.cy-r}%;width:${r*2}%;height:${r*2}%`;frm=`margin:${Math.max(+FR_PAD,(k-1)/2*7).toFixed(2)}em;`;fcl=' fr'}} // はみ出す分だけ余白を取って、名前などに重ならないように
+  return `<div class="stamp ${ev||off||szx||fr?'ev':''}${fcl}" style="${frm}width:${size}px;font-size:${size/7}px"><img src="${p.img}" style="${phs}" alt="${esc(p.name)}のスタンプ">${o.kira?'<div class="k"></div>':o.rare?'<div class="k g"></div>':''}${svg}${o.kira?'<div class="kb">EX</div>':o.rare?'<div class="kb g">RARE</div>':''}</div>`;
 }
 // サポーター：期限（ms）は課金サーバーだけが users/{uid}.sup に書く（本人は書けない）。名前の前に青丸白星
 const supPaid=p=>!!(p&&typeof p.sup==='number'&&p.sup>Date.now());
@@ -4708,7 +4709,7 @@ function provText(){const p=(C.providers&&C.providers())||[];const n=p.map(x=>x=
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="guide"><div class="t"><b>コミュニティガイドライン</b><span>安全に交換するためのルール</span></div><span class="val">›</span></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="contact"><div class="t"><b>お問い合わせ・不具合の報告</b></div><span class="val">›</span></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="credits"><div class="t"><b>データと素材の出典</b></div><span class="val">›</span></button>
-     <div class="srow"><div class="t"><b>バージョン</b></div><span class="val" style="font-family:var(--mono)">Web版・12/07更新</span></div></div>
+     <div class="srow"><div class="t"><b>バージョン</b></div><span class="val" style="font-family:var(--mono)">Web版・12/10更新</span></div></div>
    <div class="sec">アカウント</div>
    <div class="set"><div class="srow"><div class="t"><b>ログイン方法</b><span>${provText()}</span></div></div>${linkRows()}
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" id="logout"><div class="t"><b>ログアウト</b></div></button>
@@ -4728,7 +4729,7 @@ function provText(){const p=(C.providers&&C.providers())||[];const n=p.map(x=>x=
   let armed=false;
   if($('#reset'))$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset .danger').textContent='もう一度押すと最初に戻します';return}
     ['me2','log2','pins2','sort2','set2','spot2','colv2','fav2','seen2','news1','blk1','cls3','lv1','rwv2','qok1','qok2','pho1','setok1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
-    me=SAMPLE_ME;log=SAMPLE_LOG.slice();pins=null;pholog=[];window.__phoClear();seenB=null;colSort='love';blocked=new Set();favs=new Set();newsRead=new Set();settings={theme:'auto',pubRewards:true,pubStats:true,pubEvents:true,showSns:true,sns:['',''],eventOnly:false,autoIn:false,sound:true,reqFrom:'all',modeMin:5,showOpen:true,pass:true,route:true};
+    me=SAMPLE_ME;log=SAMPLE_LOG.slice();pins=null;pholog=[];window.__phoClear();seenB=null;colSort='love';blocked=new Set();favs=new Set();newsRead=new Set();settings={theme:'auto',pubRewards:true,pubStats:true,pubEvents:true,showSns:true,sns:['',''],eventOnly:false,autoIn:true,sound:true,reqFrom:'all',modeMin:5,showOpen:true,pass:true,route:true};
     applyTheme();closeSheet();tab='me';render();toast('最初の状態に戻しました')};
 }
 function previewMe(){
@@ -4760,13 +4761,18 @@ function openBg(){
   bindClose();prev();
   $$('[data-bg]').forEach(b=>b.onclick=()=>{bg={kind:'preset',id:b.dataset.bg};$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#bgctl').hidden=true;prev()});
   $('#bgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('#ferr').hidden=true;
-    loadPhoto(f,720).then(({src})=>{bg={kind:'photo',src,y:50,dim:.35};$('#bgy').value=50;$('#bgd').value=35;$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',false));$('#bgctl').hidden=false;prev()})
+    loadPhotoFit(f,1440,380000).then(({src})=>{bg={kind:'photo',src,y:50,dim:.35};$('#bgy').value=50;$('#bgd').value=35;$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',false));$('#bgctl').hidden=false;prev()})
       .catch(()=>{const er=$('#ferr');er.hidden=false;er.textContent='この写真は読み込めませんでした。スクリーンショットかJPEGの写真で試してください。'})};
   $('#bgy').oninput=e=>{bg.y=+e.target.value;prev()};
   $('#bgd').oninput=e=>{bg.dim=+e.target.value/100;prev()};
   $('#bgok').onclick=()=>{me={...me,bg,sample:false};save();closeSheet();render();toast('背景を変えました')};
 }
 
+// 背景の写真は高画質で（2026-12-07 鈴木さん）：長い辺1440pxから、保存の上限（画像1枚40万文字）に収まるまで画質→大きさの順に下げる
+async function loadPhotoFit(f,maxPx,maxLen){const im=await new Promise((ok,ng)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>ok(i);i.onerror=()=>{URL.revokeObjectURL(u);loadPhoto(f,maxPx).then(r=>{const j=new Image();j.onload=()=>ok(j);j.onerror=ng;j.src=r.src},ng)};i.src=u});
+  for(const px of [maxPx,1280,1080,900,720])for(const q of [.86,.78,.7]){const k=Math.min(1,px/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);const src=cv.toDataURL('image/jpeg',q);if(src.length<=maxLen)return {src,w,h}}
+  return loadPhoto(f,720)}
 /* photo loading: decode, downscale to maxPx, return jpeg data URL */
 function loadPhoto(f,maxPx){
   return new Promise((ok,ng)=>{
