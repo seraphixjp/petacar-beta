@@ -42,9 +42,41 @@ function bindReviewLogin(A, auth, onUser) {
     };
   };
 }
-function showError(where, e) { console.error(where, e); showGate(`<h1>アプリを読み込めませんでした</h1><p>${esc(where)}</p><details class="ghelp"><summary>エラーの詳細</summary><p class="gerr">${esc((e && (e.code || e.message)) || e)}</p></details><p>お手数ですが、この画面のスクリーンショットをサポート（<a href="mailto:info@seraphix-jp.com" style="color:var(--accent)">info@seraphix-jp.com</a>）へお送りください。</p><button class="gbtn" onclick="location.reload()">開き直す</button>`) }
+function showError(where, e) { console.error(where, e); logErr('fail', where + ' / ' + ((e && (e.code || e.message)) || e), ''); showGate(`<h1>アプリを読み込めませんでした</h1><p>${esc(where)}</p><details class="ghelp"><summary>エラーの詳細</summary><p class="gerr">${esc((e && (e.code || e.message)) || e)}</p></details><p>お手数ですが、この画面のスクリーンショットをサポート（<a href="mailto:info@seraphix-jp.com" style="color:var(--accent)">info@seraphix-jp.com</a>）へお送りください。</p><button class="gbtn" onclick="location.reload()">開き直す</button>`) }
 addEventListener('error', e => { if (gate.hidden) { const b = document.createElement('div'); b.className = 'errbar'; b.textContent = 'エラー: ' + (e.message || '') + ' @' + (e.lineno || ''); document.body.appendChild(b) } });
 addEventListener('unhandledrejection', e => { if (gate.hidden) { const b = document.createElement('div'); b.className = 'errbar'; b.textContent = 'エラー: ' + ((e.reason && (e.reason.code || e.reason.message)) || e.reason); document.body.appendChild(b) } });
+/* ---------- エラーの記録（2026-12-13）：起きたエラーを運営だけが読める errlog に送る ----------
+   送るのは エラーの文・場所・起動の段階・版・端末の種類 だけ（位置・写真・入力した文字は送らない。メールアドレスと URL の ? 以降は消す）。
+   ログイン前や電波がないときは端末に貯め（最大30件）、次にログインできたときに送る。1回の起動で送るのは最大20件、同じエラーは1回だけ。90日で自動で消える（exp）。 */
+const APPVER = window.__appver || 'web-1213';
+const ERRQ_KEY = 'errq1', ERR_MAX = 20;
+let errSink = null, errSent = 0, errT = null, errBusy = false;
+const errSeen = new Set();
+const errClean = (x, n) => String(x ?? '').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<mail>').replace(/(https?:\/\/[^\s?#]*)[?#][^\s)]*/g, '$1').replace(/data:[^\s,]*,[^\s]{8,}/g, 'data:…').slice(0, n);
+const errQ = () => { try { const q = JSON.parse(localStorage.getItem(ERRQ_KEY) || '[]'); return Array.isArray(q) ? q : [] } catch (e) { return [] } };
+const errPut = q => { try { q.length ? localStorage.setItem(ERRQ_KEY, JSON.stringify(q.slice(-30))) : localStorage.removeItem(ERRQ_KEY) } catch (e) { } };
+function logErr(k, m, w) {
+  try {
+    m = errClean(m, 300); w = errClean(w, 120);
+    if (!m || /^Script error\.?$/i.test(m) || /ResizeObserver loop/i.test(m)) return;
+    const key = k + '|' + m + '|' + w; if (errSeen.has(key) || errSeen.size >= 60) return; errSeen.add(key);
+    const q = errQ(); q.push({ at: Date.now(), v: APPVER, pf: NATIVE ? window.Capacitor.getPlatform() : 'web', k, m, w, st: errClean(window.__stage, 60), ua: errClean(navigator.userAgent, 160) }); errPut(q);
+    errFlushSoon();
+  } catch (e) { }
+}
+const errFlushSoon = () => { if (errSink && !errT) errT = setTimeout(() => { errT = null; errFlush() }, 3000) };
+async function errFlush() {
+  if (!errSink || errBusy || errSent >= ERR_MAX) return;
+  const q = errQ(); if (!q.length) return;
+  const batch = q.slice(0, ERR_MAX - errSent); errBusy = true;
+  try { await errSink(batch); errSent += batch.length; const now = errQ(); errPut(now.filter(x => !batch.some(b => b.at === x.at && b.m === x.m))) }
+  catch (e) { console.warn('errlog', e) }
+  finally { errBusy = false }
+}
+addEventListener('error', e => logErr('error', e.message || (e.error && e.error.message) || 'error', String(e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ':' + (e.colno || '')));
+addEventListener('unhandledrejection', e => { const r = e.reason; logErr('promise', (r && (r.code ? r.code + ' ' : '') + (r.message || '')) || String(r), r && r.stack ? String(r.stack).split('\n').slice(0, 2).join(' ') : '') });
+// cloud.js より前に起きたエラー（diag.js が控えたもの）も送る
+(window.__errs || []).slice(0, 6).forEach(x => logErr('early', x, ''));
 // .now() は書き込み待ちがあるときだけ走る（何も変えていない古い画面が、閉じるときに上書きしないように）
 const debounce = (fn, ms) => { let t = null; const f = () => { clearTimeout(t); t = setTimeout(() => { t = null; fn() }, ms) }; f.now = () => { if (t === null) return; clearTimeout(t); t = null; fn() }; f.cancel = () => { clearTimeout(t); t = null }; return f };
 
@@ -466,6 +498,7 @@ async function firebaseBackend() {
       };
     })(),
     report: d => F.addDoc(Col('reports'), { ...d, by: uid, at: Date.now() }),
+    errlog: list => Promise.all(list.map(d => F.addDoc(Col('errlog'), { ...d, by: uid, exp: F.Timestamp.fromMillis(Date.now() + 90 * 86400000) }))),
     refreshAuth: () => (auth.currentUser ? auth.currentUser.getIdToken(true) : Promise.reject(new Error('no user'))),
     idToken: () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.reject(new Error('no user'))),
     providers: () => (auth.currentUser ? auth.currentUser.providerData.map(p => p.providerId) : []),
@@ -578,6 +611,7 @@ function mockBackend(uid) {
       };
     })(),
     report: d => put('reports/r' + Date.now(), { ...d, by: uid }),
+    errlog: list => { (window.__errlogMock = window.__errlogMock || []).push(...list.map(d => ({ ...d, by: uid }))); return Promise.resolve() },
     providers: () => ['google.com'],
     link: () => Promise.resolve(),
     signOut: () => Promise.resolve(location.reload()),
@@ -591,6 +625,7 @@ const mockId = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && params.ge
 let be = null;
 try { be = mockId ? mockBackend(mockId) : await firebaseBackend() }
 catch (e) { showError('ログインまたは読み込みの途中で止まりました。', e) }
+if (be && be.errlog) { errSink = be.errlog; errFlush() }
 const ymdL = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const counts = d => ({ log: d && Array.isArray(d.log2) ? d.log2.length : 0, spot: d && Array.isArray(d.spot2) ? d.spot2.length : 0 });
 
@@ -675,7 +710,7 @@ else if (be) {
   function start() {
     if (started || !gotPeople || !gotCfg || frozen) return;
     started = true; clearTimeout(slow);
-    try { window.__startApp(); gate.hidden = true; gate.innerHTML = ''; dailyBackup().catch(e => console.warn('backup', e)) }
+    try { window.__startApp(); window.__stage = '利用中'; gate.hidden = true; gate.innerHTML = ''; dailyBackup().catch(e => console.warn('backup', e)) }
     catch (e) { showError('画面の準備中にエラーが起きました。', e) }
   }
 
