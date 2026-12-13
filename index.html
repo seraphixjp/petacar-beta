@@ -4710,7 +4710,7 @@ function provText(){const p=(C.providers&&C.providers())||[];const n=p.map(x=>x=
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="guide"><div class="t"><b>コミュニティガイドライン</b><span>安全に交換するためのルール</span></div><span class="val">›</span></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="contact"><div class="t"><b>お問い合わせ・不具合の報告</b></div><span class="val">›</span></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="credits"><div class="t"><b>データと素材の出典</b></div><span class="val">›</span></button>
-     <div class="srow"><div class="t"><b>バージョン</b></div><span class="val" style="font-family:var(--mono)">Web版・12/12更新</span></div></div>
+     <div class="srow"><div class="t"><b>バージョン</b></div><span class="val" style="font-family:var(--mono)">Web版・12/13更新</span></div></div>
    <div class="sec">アカウント</div>
    <div class="set"><div class="srow"><div class="t"><b>ログイン方法</b><span>${provText()}</span></div></div>${linkRows()}
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" id="logout"><div class="t"><b>ログアウト</b></div></button>
@@ -4860,7 +4860,7 @@ let tt=null;function toast(m){$('#toast').innerHTML=`<div class="toast">${esc(m)
 /* ===== ベータ版：本物の交換（Firebase） ===== */
 const C=window.__cloud;
 let liveMap={},exMine={},cur=null,incomingEx=null,myPos=null,motionOK=null;
-const ASK_MS=120000,WINDOW_MS=5000; // 振るタイミングのずれは5秒まで（2026-10-08 鈴木さん。位置の確認が必須になったので緩めても遠くとは交換できない）
+const ASK_MS=120000,WINDOW_MS=5000,LATE_MS=60000; // 振るタイミングのずれは5秒まで（2026-10-08 鈴木さん。位置の確認が必須になったので緩めても遠くとは交換できない）
 const cellOf=p=>p?[Math.round(p.la*20)/20,Math.round(p.lo*20)/20]:null; // 約5kmのマス目。細かい位置は共有しない
 const nearCell=(a,b)=>!!a&&!!b&&Math.abs(a[0]-b[0])<=0.1&&Math.abs(a[1]-b[1])<=0.1; // どちらかの位置がわからないときは「近く」にしない（2026-10-08 遠くの人から申し込めた不具合）
 const getPos=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);
@@ -4987,11 +4987,14 @@ function openParty(asHost,info){
   if(info&&info.id==='demo')return openParty_demo(asHost,info);
   if(!nearOn()){toast('先に「交換をはじめる」を押してください');return}
   if(curParty)return;
-  let pid=asHost?null:info.id,doc=null,myR=0,judged=0,sides={},gone=false,unDoc=()=>{},unSide=()=>{},off=()=>{},jT=null;const doneWith=new Set();
+  let pid=asHost?null:info.id,doc=null,myR=0,judged=0,sides={},gone=false,bg=false,late=null,sentR=0,unDoc=()=>{},unSide=()=>{},off=()=>{},jT=null;const doneWith=new Set(),ngMap=new Map();
   partySheet(asHost,asHost?'':(person(info.host)||{}).name||'ホスト');
   const self={};curParty=self;
-  const stop=()=>{if(gone)return;gone=true;unDoc();unSide();off();clearTimeout(jT);curParty=null;
-    const m=sides[C.uid];if(pid&&m&&m.la!=null)C.party.setSide(pid,{t:m.t,r:m.r,how:m.how}).catch(()=>{}); // 位置は判定にだけ使い、すぐ消す
+  const strip=()=>{const m=sides[C.uid];if(pid&&m&&m.la!=null){sides[C.uid]={t:m.t,r:m.r,how:m.how};C.party.setSide(pid,sides[C.uid]).catch(()=>{})}}; // 位置は判定にだけ使い、終わったら消す
+  const stop=()=>{if(gone)return;gone=true;unDoc();off();curParty=null;
+    const m=sides[C.uid],wait=m&&m.r===myR&&(judged!==myR||(late&&late.ids.size))?m.t+LATE_MS-Date.now():0;
+    if(wait>0){bg=true;setTimeout(()=>{bg=false;unSide();clearTimeout(jT);strip()},wait)} // 2026-12-13 振った後に閉じても、相手の記録が届けば交換する
+    else{unSide();clearTimeout(jT);strip()}
     if(asHost&&liveBody&&nearOn()){liveBody={...liveBody};delete liveBody.pt;C.live.set(liveBody).catch(()=>{})}};
   const quit=()=>{const st=doc&&doc.state;stop();if(!pid)return;
     if(asHost){if(st!=='done')C.party.update(pid,{state:st==='go'?'done':'cancel'}).catch(()=>{})}else if(st==='open')C.party.leave(pid).catch(()=>{})};
@@ -5001,34 +5004,52 @@ function openParty(asHost,info){
   const waitUI=()=>{$('#res').innerHTML=asHost?`<button class="btn press" id="ptgo" disabled>あと${PARTY_MIN-1}人で始められます</button><button class="btn sub press" style="margin-top:10px" data-close>キャンセル</button>`
       :`<p class="note" style="text-align:center">ホストの合図を待っています…</p><button class="btn sub press" style="margin-top:10px" data-close>抜ける</button>`;bindClose(quit);
     if(asHost)$('#ptgo').onclick=()=>{if(!doc||doc.members.length<PARTY_MIN)return;$('#ptgo').disabled=true;C.party.update(pid,{state:'go',r:(doc.r||0)+1,go:Date.now()}).catch(()=>{toast('始められませんでした。もう一度押してください');draw()})};draw()};
-  const judge=()=>{if(gone||!doc)return;const a=sides[C.uid];if(!a||a.r!==myR||judged===myR)return;
-    const mem=others(),got=mem.filter(x=>sides[x]&&sides[x].r===myR),w=Date.now()-a.t;
-    if(got.length<mem.length&&w<6000){clearTimeout(jT);jT=setTimeout(judge,6000-w+100);return} // 全員そろうか、自分が振ってから6秒まで待つ
-    judged=myR;clearTimeout(jT);const ok=[],ng=[];
-    mem.forEach(x=>{const b=sides[x];if(!b||b.r!==myR){ng.push([x,'振るのが間に合いませんでした']);return}
-      const dt=Math.abs(a.t-b.t);if(dt>WINDOW_MS){ng.push([x,`タイミングが${(dt/1000).toFixed(1)}秒ずれていました`]);return}
-      const dm=a.la!=null&&b.la!=null?dist(a,b)*1000:null,lim=Math.max(150,(a.acc||0)+(b.acc||0));
-      if(dm==null){ng.push([x,a.la==null?'あなたの位置情報が確認できませんでした':'位置情報が確認できませんでした']);return}
-      if(dm>lim){ng.push([x,`約${Math.round(dm)}m離れていました`]);return}ok.push(x)});
-    const fr=ok.filter(x=>!doneWith.has(x));fr.forEach(x=>doneWith.add(x));
-    setTimeout(()=>{if(pid&&a.la!=null)C.party.setSide(pid,{t:a.t,r:a.r,how:a.how}).catch(()=>{})},10000);
-    const left=ng.filter(([x])=>!doneWith.has(x));
-    $('#res').innerHTML=(fr.length?grantMany(fr.map(person),pid):`<div class="group"><b>${doneWith.size?'新しく交換できた人はいませんでした':'交換できませんでした'}</b></div>`)+partyNg(left)
+  const MISS='振るのが間に合いませんでした';
+  const why=(a,b)=>{if(!b||b.r!==a.r)return MISS;
+    const dt=Math.abs(a.t-b.t);if(dt>WINDOW_MS)return `タイミングが${(dt/1000).toFixed(1)}秒ずれていました`;
+    const dm=a.la!=null&&b.la!=null?dist(a,b)*1000:null,lim=Math.max(150,(a.acc||0)+(b.acc||0));
+    if(dm==null)return a.la==null?'あなたの位置情報が確認できませんでした':'位置情報が確認できませんでした';
+    return dm>lim?`約${Math.round(dm)}m離れていました`:''};
+  let lastHtml='';
+  const show=fr=>{const wl=!!(late&&late.r===myR&&late.ids.size&&Date.now()<late.until),left=[...ngMap].filter(([x])=>!doneWith.has(x)&&!(wl&&late.ids.has(x)));
+    if(gone){if(fr.length){grantMany(fr.map(person),pid);render();toast(`${fr.map(x=>(person(x)||{}).name||'').join('・')}さんと交換しました`)}return} // 画面を閉じた後に届いた相手（2026-12-13）
+    if(fr.length)lastHtml=grantMany(fr.map(person),pid); // 交換は1回だけ。表示し直すときは同じ結果を使う
+    $('#res').innerHTML=(lastHtml||`<div class="group"><b>${wl?'ほかの人の記録が届くのを待っています…':doneWith.size?'新しく交換できた人はいませんでした':'交換できませんでした'}</b></div>`)+partyNg(left)
+      +(wl?'<div class="note" style="margin-top:8px">通信が遅れている人の記録が届くと、続けて交換します（1分まで）。閉じても大丈夫です。</div>':'')
       +(asHost&&left.length?`<div class="row" style="margin-top:14px"><button class="btn sub press" data-close>終える</button><button class="btn press" id="ptre">もう一度振る</button></div>`
-        :`<button class="btn press" style="margin-top:14px" data-close data-go="col">${left.length?'閉じる':'コレクションに入れる'}</button>`);
+        :`<button class="btn press" style="margin-top:14px" data-close data-go="col">${left.length||!lastHtml?'閉じる':'コレクションに入れる'}</button>`);
     bindClose(quit);flyBind();render();
     const re=$('#ptre');if(re)re.onclick=()=>{re.disabled=true;C.party.update(pid,{state:'go',r:(doc.r||0)+1,go:Date.now()}).catch(()=>{re.disabled=false;toast('合図を送れませんでした')})}};
+  // 6秒の判定に間に合わなかった相手の記録が、あとから届いたとき（通信の遅れ）。時刻は各自が振った時刻で比べるので、相手の端末での判定と同じ結果になる
+  const lateCheck=a=>{if(!late||late.r!==myR||Date.now()>late.until)return;const fr=[];
+    [...late.ids].forEach(x=>{const b=sides[x];if(!b||b.r!==myR)return;late.ids.delete(x);const w=why(a,b);if(w){ngMap.set(x,w);return}
+      ngMap.delete(x);if(!doneWith.has(x)){doneWith.add(x);fr.push(x)}});
+    if(fr.length)show(fr);else if(!gone&&$('#res'))show([])};
+  const judge=()=>{if((gone&&!bg)||!doc)return;const a=sides[C.uid];if(!a||a.r!==myR||sentR!==myR)return; // 自分の記録がクラウドに届いてから判定（相手に届いていないのに自分だけ交換しないように）
+    if(judged===myR){lateCheck(a);return}
+    const mem=others(),got=mem.filter(x=>sides[x]&&sides[x].r===myR),w=Date.now()-a.t;
+    if(got.length<mem.length&&w<6000){clearTimeout(jT);jT=setTimeout(judge,6000-w+100);return} // 全員そろうか、自分が振ってから6秒まで待つ
+    judged=myR;clearTimeout(jT);const ok=[];ngMap.clear();lastHtml='';
+    mem.forEach(x=>{const r=why(a,sides[x]);if(r)ngMap.set(x,r);else ok.push(x)});
+    const miss=[...ngMap].filter(([x,r])=>r===MISS&&!doneWith.has(x)).map(([x])=>x);
+    late=miss.length?{r:myR,until:a.t+LATE_MS,ids:new Set(miss)}:null;
+    if(late)setTimeout(()=>{if(late&&late.r===a.r){late.ids.clear();if(!gone&&judged===a.r&&$('#res'))show([])}},Math.max(0,late.until-Date.now())+50);
+    setTimeout(()=>{if(sides[C.uid]===a)strip()},late?LATE_MS:10000); // 遅れて届く人の判定にも自分の位置が要るので、待つ間は残す
+    const fr=ok.filter(x=>!doneWith.has(x));fr.forEach(x=>doneWith.add(x));
+    show(fr)};
   const round=r=>{myR=r;off();
-    off=partyShake(doc.members.length,how=>{off();const g=v=>Math.round(v*2000)/2000,body={t:Date.now(),r,how};
-      if(myPos&&Date.now()-myPos.at<180000)Object.assign(body,{la:g(myPos.la),lo:g(myPos.lo),acc:Math.round(myPos.acc)+35});
-      sides[C.uid]=body;buzz(30);$('#res').innerHTML=`<p class="note" style="text-align:center">${how==='振る'?'振りました':'押しました'}。みんなを待っています…</p>`;
-      C.party.setSide(pid,body).then(judge,()=>{toast('送れませんでした。通信環境を確認して、もう一度お試しください')})});bindClose(quit);getPos()};
+    off=partyShake(doc.members.length,async how=>{off();const g=v=>Math.round(v*2000)/2000,body={t:Date.now(),r,how},fresh=()=>myPos&&Date.now()-myPos.at<180000;
+      buzz(30);$('#res').innerHTML=`<p class="note" style="text-align:center">${how==='振る'?'振りました':'押しました'}。みんなを待っています…</p>`;
+      if(!fresh())await Promise.race([getPos(),new Promise(ok=>setTimeout(ok,4000))]); // 2026-12-13 位置が古いと全員と交換できないので、少しだけ待つ
+      if(fresh())Object.assign(body,{la:g(myPos.la),lo:g(myPos.lo),acc:Math.round(myPos.acc)+35});
+      if(gone||myR!==r)return;sides[C.uid]=body; // 待つ間に閉じた・次の回に進んだときは送らない（相手だけ交換したことにならないように）
+      C.party.setSide(pid,body).then(()=>{sentR=r;judge()},()=>{toast('送れませんでした。通信環境を確認して、もう一度お試しください')})});bindClose(quit);getPos()};
   const onDoc=d=>{if(gone)return;
     if(!d||d.state==='cancel'){stop();closeSheet();if(!asHost)toast('ホストが「みんなで交換」を終えました');return}
     if(!asHost&&!d.members.includes(C.uid)){stop();closeSheet();return}
     const fresh=!doc;doc=d;C.need(d.members.filter(x=>x!==C.uid),true);
     if(d.state==='go'&&(d.r||0)>myR){if(d.members.includes(C.uid))round(d.r);return}
-    if(d.state==='done'&&!judged){stop();closeSheet();toast('ホストが「みんなで交換」を終えました');return}
+    if(d.state==='done'&&!judged){const m=sides[C.uid];stop();closeSheet();if(!(m&&m.r===myR))toast('ホストが「みんなで交換」を終えました');return}
     if(fresh&&d.state==='open')waitUI();else draw();if(self.merge)self.merge()};
   const go=()=>{unDoc=C.party.sub(pid,onDoc);unSide=C.party.subSides(pid,m=>{sides={...sides,...m,[C.uid]:sides[C.uid]||m[C.uid]};judge()})};
   // 近くの人がほぼ同時に「みんなで交換」を押して部屋が2つできたとき：まだ誰も入っていない部屋のホストは、idの小さいホストの部屋に合流する（両方が同じ規則で決めるので食い違わない）
