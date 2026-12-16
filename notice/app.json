@@ -100,6 +100,28 @@
       "from": "2026-12-16",
       "to": "2026-12-30",
       "lv": "info",
+      "pop": {
+        "sub": "PETACAR RANKING 2026",
+        "title": "ペタカーランキング2026 中間発表！",
+        "img": "https://seraphixjp.github.io/petacar-beta/notice/rank2026.jpg",
+        "lines": [
+          [
+            "中間発表",
+            "12月16日時点の順位を公開しています"
+          ],
+          [
+            "集計",
+            "12月30日まで"
+          ],
+          [
+            "結果発表",
+            "12月31日"
+          ]
+        ],
+        "btn": "ランキングを見る",
+        "go": "rank",
+        "conf": true
+      },
       "news": {
         "tag": "event",
         "t": "ペタカーランキング中間発表公開中！"
