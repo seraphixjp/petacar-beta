@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07",
+ "updated": "2026-12-21",
  "items": [
   {
    "id": "jaf-2026-11-20-99d531",
@@ -32,6 +32,14 @@
    "url": "https://gr86brz.motorgames.jp/"
   },
   {
+   "id": "hrcs26",
+   "name": "ヨコハマ ホットロッド カスタムショー2026",
+   "from": "2026-12-06",
+   "to": "2026-12-06",
+   "cat": "show",
+   "venue": "パシフィコ横浜"
+  },
+  {
    "id": "nismo26",
    "name": "NISMO Festival at Fuji Speedway 2026",
    "from": "2026-12-06",
@@ -39,14 +47,6 @@
    "cat": "fan",
    "venue": "富士スピードウェイ",
    "spot": "cir:21:富士スピードウェイ"
-  },
-  {
-   "id": "hrcs26",
-   "name": "ヨコハマ ホットロッド カスタムショー2026",
-   "from": "2026-12-06",
-   "to": "2026-12-06",
-   "cat": "show",
-   "venue": "パシフィコ横浜"
   },
   {
    "id": "sfm26",
@@ -100,6 +100,15 @@
    "url": "https://www.automesse.jp/"
   },
   {
+   "id": "n2d27",
+   "name": "ノスタルジック2デイズ 2027",
+   "from": "2027-02-20",
+   "to": "2027-02-21",
+   "cat": "show",
+   "venue": "パシフィコ横浜",
+   "url": "https://www.welcome.city.yokohama.jp/eventinfo/ev_detail.php?bid=yw13567"
+  },
+  {
    "id": "jrc27-1",
    "name": "全日本ラリー 第1戦 RALLY三河湾",
    "from": "2027-03-05",
@@ -135,6 +144,16 @@
    "venue": "沖縄県"
   },
   {
+   "id": "jaf-2027-03-20-5993d2",
+   "name": "全日本ダートトライアル 第1戦",
+   "from": "2027-03-20",
+   "to": "2027-03-21",
+   "cat": "race",
+   "venue": "いなべモータースポーツランド（三重）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
    "id": "st27-1",
    "name": "スーパー耐久 第1戦",
    "from": "2027-03-27",
@@ -165,6 +184,14 @@
    "url": "https://supergt.net/"
   },
   {
+   "id": "ac27",
+   "name": "AUTOMOBILE COUNCIL 2027",
+   "from": "2027-04-09",
+   "to": "2027-04-11",
+   "cat": "show",
+   "venue": "幕張メッセ（千葉）"
+  },
+  {
    "id": "f1jp27",
    "name": "F1 日本グランプリ",
    "from": "2027-04-09",
@@ -175,12 +202,25 @@
    "url": "https://www.suzukacircuit.jp/f1/"
   },
   {
-   "id": "ac27",
-   "name": "AUTOMOBILE COUNCIL 2027",
-   "from": "2027-04-09",
+   "id": "gr86-27-1",
+   "name": "GR86/BRZ Cup 第1大会",
+   "from": "2027-04-10",
    "to": "2027-04-11",
-   "cat": "show",
-   "venue": "幕張メッセ（千葉）"
+   "cat": "race",
+   "venue": "オートポリス",
+   "spot": "cir:43:オートポリス",
+   "url": "https://toyotagazooracing.com/jp/86brz/",
+   "note": "日程は予定"
+  },
+  {
+   "id": "jaf-2027-04-10-32b30e",
+   "name": "全日本ダートトライアル 第2戦",
+   "from": "2027-04-10",
+   "to": "2027-04-11",
+   "cat": "race",
+   "venue": "テクニックステージタカタ（広島）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
   },
   {
    "id": "sf27-2",
@@ -199,6 +239,27 @@
    "to": "2027-04-18",
    "cat": "rally",
    "venue": "長野県茅野市"
+  },
+  {
+   "id": "fdj27-1",
+   "name": "FORMULA DRIFT JAPAN 第1戦",
+   "from": "2027-04-24",
+   "to": "2027-04-25",
+   "cat": "drift",
+   "venue": "富士スピードウェイ",
+   "spot": "cir:21:富士スピードウェイ",
+   "url": "https://formulad.jp/news/20261216/",
+   "note": "日程は変更の場合あり"
+  },
+  {
+   "id": "jaf-2027-04-24-7176f4",
+   "name": "全日本ジムカーナ 第1戦",
+   "from": "2027-04-24",
+   "to": "2027-04-25",
+   "cat": "race",
+   "venue": "つくるまサーキット那須（栃木）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
   },
   {
    "id": "jrc27-3",
@@ -220,6 +281,16 @@
    "url": "https://supergt.net/"
   },
   {
+   "id": "fdj27-2",
+   "name": "FORMULA DRIFT JAPAN 第2戦",
+   "from": "2027-05-08",
+   "to": "2027-05-09",
+   "cat": "drift",
+   "venue": "鈴鹿ツインサーキット（三重）",
+   "url": "https://formulad.jp/news/20261216/",
+   "note": "日程は変更の場合あり"
+  },
+  {
    "id": "sf27-3",
    "name": "スーパーフォーミュラ 第3大会",
    "from": "2027-05-14",
@@ -229,6 +300,37 @@
    "spot": "cir:43:オートポリス",
    "url": "https://superformula.net/",
    "note": "日程は予定"
+  },
+  {
+   "id": "gr86-27-2",
+   "name": "GR86/BRZ Cup 第2大会",
+   "from": "2027-05-15",
+   "to": "2027-05-16",
+   "cat": "race",
+   "venue": "モビリティリゾートもてぎ",
+   "spot": "cir:8:モビリティリゾートもてぎ",
+   "url": "https://toyotagazooracing.com/jp/86brz/",
+   "note": "日程は予定"
+  },
+  {
+   "id": "jaf-2027-05-15-36b3e5",
+   "name": "全日本ジムカーナ 第2戦",
+   "from": "2027-05-15",
+   "to": "2027-05-16",
+   "cat": "race",
+   "venue": "スポーツランドTAMADA（広島）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
+   "id": "jaf-2027-05-15-3f678a",
+   "name": "全日本ダートトライアル 第3戦",
+   "from": "2027-05-15",
+   "to": "2027-05-16",
+   "cat": "race",
+   "venue": "丸和オートランド那須（栃木）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
   },
   {
    "id": "tgrrc27-4",
@@ -278,6 +380,38 @@
    "note": "暫定"
   },
   {
+   "id": "jaf-2027-06-05-9750e9",
+   "name": "全日本ジムカーナ 第3戦",
+   "from": "2027-06-05",
+   "to": "2027-06-06",
+   "cat": "race",
+   "venue": "スポーツランドSUGO 国際西コース",
+   "source": "jaf",
+   "spot": "cir:3:スポーツランドSUGO",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
+   "id": "gr86-27-3",
+   "name": "GR86/BRZ Cup 第3大会",
+   "from": "2027-06-12",
+   "to": "2027-06-13",
+   "cat": "race",
+   "venue": "岡山国際サーキット",
+   "spot": "cir:32:岡山国際サーキット",
+   "url": "https://toyotagazooracing.com/jp/86brz/",
+   "note": "日程は予定"
+  },
+  {
+   "id": "jaf-2027-06-12-41fadf",
+   "name": "全日本ダートトライアル 第4戦",
+   "from": "2027-06-12",
+   "to": "2027-06-13",
+   "cat": "race",
+   "venue": "オートスポーツランドスナガワ（北海道）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
    "id": "tgrrc27-5",
    "name": "TGRラリーチャレンジ in 神埼・吉野ケ里",
    "from": "2027-06-12",
@@ -317,6 +451,16 @@
    "note": "暫定"
   },
   {
+   "id": "jaf-2027-06-26-884521",
+   "name": "全日本ジムカーナ 第4戦",
+   "from": "2027-06-26",
+   "to": "2027-06-27",
+   "cat": "race",
+   "venue": "オートスポーツランドスナガワ（北海道）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
    "id": "tgrrc27-6",
    "name": "TGRラリーチャレンジ in 渋川 伊香保",
    "from": "2027-06-26",
@@ -332,6 +476,28 @@
    "cat": "rally",
    "venue": "北海道",
    "url": "https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"
+  },
+  {
+   "id": "fdj27-3",
+   "name": "FORMULA DRIFT JAPAN 第3戦",
+   "from": "2027-07-03",
+   "to": "2027-07-04",
+   "cat": "drift",
+   "venue": "エビスサーキット 西コース（福島）",
+   "spot": "cir:6:エビスサーキット",
+   "url": "https://formulad.jp/news/20261216/",
+   "note": "日程は変更の場合あり"
+  },
+  {
+   "id": "gr86-27-4",
+   "name": "GR86/BRZ Cup 第4大会",
+   "from": "2027-07-10",
+   "to": "2027-07-11",
+   "cat": "race",
+   "venue": "十勝スピードウェイ（北海道）",
+   "spot": "cir:0:十勝スピードウェイ",
+   "url": "https://toyotagazooracing.com/jp/86brz/",
+   "note": "日程は予定"
   },
   {
    "id": "tgrrc27-7",
@@ -352,6 +518,34 @@
    "url": "https://superformula.net/"
   },
   {
+   "id": "jaf-2027-07-17-4beeaa",
+   "name": "全日本ダートトライアル 第5戦",
+   "from": "2027-07-17",
+   "to": "2027-07-18",
+   "cat": "race",
+   "venue": "サーキットパーク切谷内（青森）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
+   "id": "fe27tk",
+   "name": "フォーミュラE 東京E-Prix（第20・21戦）",
+   "from": "2027-07-24",
+   "to": "2027-07-25",
+   "cat": "race",
+   "venue": "東京ビッグサイト周辺の公道コース"
+  },
+  {
+   "id": "jaf-2027-07-24-a1b742",
+   "name": "全日本ジムカーナ 第5戦",
+   "from": "2027-07-24",
+   "to": "2027-07-25",
+   "cat": "race",
+   "venue": "奥伊吹モーターパーク（滋賀）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
    "id": "st27-3",
    "name": "スーパー耐久 第3戦",
    "from": "2027-07-24",
@@ -361,14 +555,6 @@
    "spot": "cir:43:オートポリス",
    "url": "https://supertaikyu.com/",
    "note": "暫定"
-  },
-  {
-   "id": "fe27tk",
-   "name": "フォーミュラE 東京E-Prix（第20・21戦）",
-   "from": "2027-07-24",
-   "to": "2027-07-25",
-   "cat": "race",
-   "venue": "東京ビッグサイト周辺の公道コース"
   },
   {
    "id": "sgt27-4",
@@ -387,6 +573,38 @@
    "to": "2027-08-01",
    "cat": "rally",
    "venue": "北海道蘭越町"
+  },
+  {
+   "id": "fdj27-4",
+   "name": "FORMULA DRIFT JAPAN 第4戦",
+   "from": "2027-08-07",
+   "to": "2027-08-08",
+   "cat": "drift",
+   "venue": "富士スピードウェイ",
+   "spot": "cir:21:富士スピードウェイ",
+   "url": "https://formulad.jp/news/20261216/",
+   "note": "日程は変更の場合あり"
+  },
+  {
+   "id": "jaf-2027-08-07-49d546",
+   "name": "全日本ダートトライアル 第6戦",
+   "from": "2027-08-07",
+   "to": "2027-08-08",
+   "cat": "race",
+   "venue": "三好グラベルパーク（徳島）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
+   "id": "jaf-2027-08-21-a69dab",
+   "name": "全日本ジムカーナ 第6戦",
+   "from": "2027-08-21",
+   "to": "2027-08-22",
+   "cat": "race",
+   "venue": "鈴鹿サーキット 南コース",
+   "source": "jaf",
+   "spot": "cir:23:鈴鹿サーキット",
+   "url": "https://motorsports.jaf.or.jp/calendar"
   },
   {
    "id": "st27-4",
@@ -417,6 +635,47 @@
    "cat": "rally",
    "venue": "北海道",
    "url": "https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"
+  },
+  {
+   "id": "fdj27-5",
+   "name": "FORMULA DRIFT JAPAN 第5戦",
+   "from": "2027-09-11",
+   "to": "2027-09-12",
+   "cat": "drift",
+   "venue": "グランスノー奥伊吹（滋賀）",
+   "url": "https://formulad.jp/news/20261216/",
+   "note": "日程は変更の場合あり"
+  },
+  {
+   "id": "gr86-27-5",
+   "name": "GR86/BRZ Cup 第5大会",
+   "from": "2027-09-11",
+   "to": "2027-09-12",
+   "cat": "race",
+   "venue": "富士スピードウェイ",
+   "spot": "cir:21:富士スピードウェイ",
+   "url": "https://toyotagazooracing.com/jp/86brz/",
+   "note": "日程は予定"
+  },
+  {
+   "id": "jaf-2027-09-11-230ee1",
+   "name": "全日本ジムカーナ 第7戦",
+   "from": "2027-09-11",
+   "to": "2027-09-12",
+   "cat": "race",
+   "venue": "ハイランドパークみかわ（愛媛）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
+   "id": "jaf-2027-09-18-dd7be0",
+   "name": "全日本ダートトライアル 第7戦",
+   "from": "2027-09-18",
+   "to": "2027-09-19",
+   "cat": "race",
+   "venue": "いなべモータースポーツランド（三重）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
   },
   {
    "id": "sgt27-5",
@@ -496,6 +755,26 @@
    "url": "https://superformula.net/"
   },
   {
+   "id": "jaf-2027-10-09-2820bb",
+   "name": "全日本ダートトライアル 第8戦",
+   "from": "2027-10-09",
+   "to": "2027-10-10",
+   "cat": "race",
+   "venue": "テクニックステージタカタ（広島）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
+   "id": "jaf-2027-10-09-8ff8f5",
+   "name": "全日本ジムカーナ 第8戦",
+   "from": "2027-10-09",
+   "to": "2027-10-10",
+   "cat": "race",
+   "venue": "名阪スポーツランド Cコース（奈良）",
+   "source": "jaf",
+   "url": "https://motorsports.jaf.or.jp/calendar"
+  },
+  {
    "id": "sgt27-6",
    "name": "SUPER GT 第6戦",
    "from": "2027-10-16",
@@ -532,6 +811,28 @@
    "spot": "cir:43:オートポリス",
    "url": "https://d1gp.co.jp/26878/",
    "note": "暫定"
+  },
+  {
+   "id": "fdj27-6",
+   "name": "FORMULA DRIFT JAPAN 第6戦",
+   "from": "2027-10-23",
+   "to": "2027-10-24",
+   "cat": "drift",
+   "venue": "岡山国際サーキット",
+   "spot": "cir:32:岡山国際サーキット",
+   "url": "https://formulad.jp/news/20261216/",
+   "note": "日程は変更の場合あり"
+  },
+  {
+   "id": "gr86-27-6",
+   "name": "GR86/BRZ Cup 第6大会",
+   "from": "2027-10-23",
+   "to": "2027-10-24",
+   "cat": "race",
+   "venue": "スポーツランドSUGO",
+   "spot": "cir:3:スポーツランドSUGO",
+   "url": "https://toyotagazooracing.com/jp/86brz/",
+   "note": "日程は予定"
   },
   {
    "id": "jms27",
@@ -621,6 +922,17 @@
    "note": "暫定"
   },
   {
+   "id": "gr86-27-7",
+   "name": "GR86/BRZ Cup 第7大会",
+   "from": "2027-11-27",
+   "to": "2027-11-28",
+   "cat": "race",
+   "venue": "鈴鹿サーキット",
+   "spot": "cir:23:鈴鹿サーキット",
+   "url": "https://toyotagazooracing.com/jp/86brz/",
+   "note": "日程は予定"
+  },
+  {
    "id": "st27-7",
    "name": "スーパー耐久 最終戦",
    "from": "2027-12-04",
@@ -630,6 +942,17 @@
    "spot": "cir:21:富士スピードウェイ",
    "url": "https://supertaikyu.com/",
    "note": "暫定"
+  },
+  {
+   "id": "gr86-27-sp",
+   "name": "GR86/BRZ Cup 特別戦",
+   "from": "2027-12-18",
+   "to": "2027-12-18",
+   "cat": "race",
+   "venue": "富士スピードウェイ",
+   "spot": "cir:21:富士スピードウェイ",
+   "url": "https://toyotagazooracing.com/jp/86brz/",
+   "note": "日程は予定"
   }
  ]
 }
