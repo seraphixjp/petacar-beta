@@ -1057,7 +1057,7 @@ const IMG=r=>{if(!r)return null;const s=String(r);if(window.__cloud&&__cloud.img
 const refOf=p=>{const s=String(p&&p.img||'');return s&&!s.startsWith('data:')?s:null}; // 交換の記録に残す、その日のスタンプの控え
 function bgCSS(o){const bg=o.bg||{kind:'preset',id:'night'},src=bg.kind==='photo'&&typeof bg.src==='string'?IMG(bg.src):null;
   if(src&&/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(src)){const d=okNum(bg.dim,0,1,.35);return `linear-gradient(180deg,rgba(0,0,0,${d*.6}),rgba(0,0,0,${Math.min(.9,d+.25)})),url(${src}) center ${okNum(bg.y,0,100,50)}%/cover`}
-  return (Object.hasOwn(BGS,bg.id)?BGS[bg.id]:BGS.ring).css(okColor(o.ring))}
+  return (Object.prototype.hasOwnProperty.call(BGS,bg.id)?BGS[bg.id]:BGS.ring).css(okColor(o.ring))}
 let ghostImg=null;const ghostOf=id=>({id,name:'退会したユーザー',maker:'その他',car:'—',pref:'',ring:'#8a8f96',img:(ghostImg=ghostImg||avatar('#8a8f96')),vers:[],stats:{pins:[]},showStats:false,showRewards:false,ghost:true});
 const person=id=>POOL.find(p=>p.id===id)||ghostOf(id);
 Object.entries({p1:'night',p2:'track',p3:'bay',p4:'trail',p5:'sunset',p6:'fuji',p7:'pa',p8:'carbon'}).forEach(([id,b])=>person(id).bg={kind:'preset',id:b});
@@ -1409,7 +1409,7 @@ const SPMAP=new Map(SPOTS.map(x=>[x.id,x]));const SP=id=>SPMAP.get(id);
 const SPOT_RETIRED=[{"id": "tp:27:淡路ワールドパークONOKORO", "n": "淡路ワールドパークONOKORO", "cat": "tp", "pref": "兵庫", "la": 34.41575, "lo": 134.89841, "ad": "淡路市塩田新島8-5", "nt": "世界の建築物ミニチュアと遊園地", "gone": 1}, {"id": "tg:3:笹ノ峠", "n": "笹ノ峠", "cat": "tg", "pref": "宮城", "la": 37.81028, "lo": 140.69177, "ad": "宮城県丸森町筆甫", "nt": "県道45号の峠", "gone": 1}, {"id": "tg:28:平石峠", "n": "平石峠", "cat": "tg", "pref": "奈良", "la": 34.50234, "lo": 135.67331, "ad": "奈良県葛城市竹内", "nt": "県道704号の峠", "gone": 1}, {"id": "tg:27:駒返峠", "n": "駒返峠", "cat": "tg", "pref": "兵庫", "la": 35.52411, "lo": 134.91944, "ad": "兵庫県豊岡市出石町奥小野", "nt": "県道706号の峠", "gone": 1}, {"id": "tg:27:鴨内峠", "n": "鴨内峠", "cat": "tg", "pref": "兵庫", "la": 35.23169, "lo": 135.0671, "ad": "兵庫県丹波市氷上町鴨内", "nt": "県道282号の峠", "gone": 1}, {"id": "tg:27:瓶割峠", "n": "瓶割峠", "cat": "tg", "pref": "兵庫", "la": 35.12496, "lo": 135.12571, "ad": "兵庫県丹波市春日町国領", "nt": "県道138号の峠", "gone": 1}, {"id": "tg:27:原峠", "n": "原峠", "cat": "tg", "pref": "兵庫", "la": 35.0461, "lo": 135.3382, "ad": "兵庫県丹波篠山市福住", "nt": "県道309号の峠", "gone": 1}, {"id": "cir:16:大日スポーツランド", "n": "大日スポーツランド", "cat": "cir", "pref": "石川", "la": 36.2938, "lo": 136.5603, "ad": "石川県白山市阿手町", "nt": "", "gone": 1, "why": "営業しているか確認中のため、一時的に一覧から外しています。"}];SPOT_RETIRED.forEach(x=>SPMAP.set(x.id,x));
 /* 全国の鉄道駅（国土数値情報 N02-2024・約9,000駅）。別ファイルを後から読み込む */
 let ST_READY=false;const ST_R=200;
-try{fetch('stations.json').then(r=>r.ok?r.json():[]).then(a=>{for(const [g,n,pi,la,lo,ln] of a){const x={id:'rw:'+g,n:n+'駅',cat:'st',pref:PREFS[pi]||'',la,lo,ad:ln,st:''};SPOTS.push(x);SPMAP.set(x.id,x)}ST_READY=true;try{kmRecalc()}catch(e){}if(window.__onSpotsLoaded)window.__onSpotsLoaded();if(typeof render==='function'&&tab==='sp'&&!$('#sh'))render()}).catch(()=>{})}catch(e){}
+try{fetch('stations.json').then(r=>r.ok?r.json():[]).then(a=>{for(const [g,n,pi,la,lo,ln] of a){const x={id:'rw:'+g,n:n+'駅',cat:'st',pref:PREFS[pi]||'',la,lo,ad:ln,st:''};SPOTS.push(x);SPMAP.set(x.id,x)}ST_READY=true;try{kmRecalc()}catch(e){}if(window.__onSpotsLoaded)window.__onSpotsLoaded();if(typeof render==='function'&&tab==='sp'&&!$('#sh'))(typeof bgRender==='function'?bgRender:render)()}).catch(()=>{})}catch(e){}
 const SAMPLE_SPOTLOG=[{id:'akagi',d:daysAgo(60)},{id:'akagi',d:daysAgo(30)},{id:'haruna',d:daysAgo(32)},{id:SPOT_OLD.kanra,d:daysAgo(5)},{id:SPOT_OLD.kanra,d:daysAgo(12)},{id:'cir:7:筑波サーキット',d:daysAgo(20)},{id:SPOT_OLD.daikoku,d:daysAgo(14)},{id:'subaru',d:daysAgo(40)}];
 let spotlog=(store.get('spot2',null)||[]).map(v=>({...v,id:SPOT_OLD[v.id]||v.id})); // 駅（後読み）など、まだ一覧に無いidも捨てない。捨てると次の保存で消える
 const saveSpots=()=>store.set('spot2',spotlog);
@@ -1435,6 +1435,7 @@ window.__gotNice=gotNice;
 function sendNice(pid){passLog.forEach(x=>{if(x.pid===pid&&x.d===today())x.nice=1});savePass();render();toast(`${(person(pid)||{}).name||'相手'}さんにナイス！を送りました`);if(window.__passNice)window.__passNice(pid)}
 const spotDays=id=>spotlog.filter(v=>v.id===id).length;
 const spotSet=()=>new Set(spotlog.map(v=>v.id));
+const spotNum=()=>[...spotSet()].filter(id=>!id.startsWith('rw:')).length; // 見せる「スポット N か所」（鉄道駅は別に数える・2026-12-23 画面で数が違っていた）
 let blocked=new Set(store.get('blk1',[]));const saveBlk=()=>{store.set('blk1',[...blocked]);window.__syncBox&&window.__syncBox()};
 let favs=new Set(store.get('fav2',[]));const saveFav=()=>store.set('fav2',[...favs]);
 const favMark=id=>favs.has(id)?'<span class="favmark" aria-label="お気に入り">★</span>':'';
@@ -1443,7 +1444,7 @@ const ZTOTAL=MAKERS.reduce((n,m)=>n+CARS[m].length,0);
 const CAR_ALIAS={'トヨタ|AQUA':'アクア','ホンダ|JADE':'ジェイド','ダイハツ|ハイゼットカーゴ':'ハイゼット','ダイハツ|ハイゼットトラック':'ハイゼット','トヨタ|カローラクロス GRスポーツ':'カローラクロス GR SPORT','トヨタ|カローラクロスGRスポーツ':'カローラクロス GR SPORT','スバル|シフォンカスタムRS':'シフォン','スバル|シフォンカスタム':'シフォン','ルノー|Alpine A110S':'アルピーヌA110','ルノー|Alpine A110':'アルピーヌA110','ルノー|アルピーヌ A110':'アルピーヌA110'};
 const carNorm=t=>String(t||'').normalize('NFKC').replace(/[\s・\-]/g,'').toUpperCase();
 // 図鑑のリストの名前に読み替える（別名・大文字小文字・空白の違い）。リストに無ければ null
-function carOf(c){const L=Object.hasOwn(CARS,c.maker)?CARS[c.maker]:[];if(L.includes(c.car))return c.car;const a=CAR_ALIAS[c.maker+'|'+c.car];if(a&&L.includes(a))return a;const n=carNorm(c.car);return L.find(x=>carNorm(x)===n)||null}
+function carOf(c){const L=Object.prototype.hasOwnProperty.call(CARS,c.maker)?CARS[c.maker]:[];if(L.includes(c.car))return c.car;const a=CAR_ALIAS[c.maker+'|'+c.car];if(a&&L.includes(a))return a;const n=carNorm(c.car);return L.find(x=>carNorm(x)===n)||null}
 function zukanMap(){const z={};log.forEach(l=>{const c=l.car||person(l.pid),cc=carOf(c),k=(cc?c.maker:'その他')+'|'+(cc||c.car),a=(z[k]=z[k]||[]);if(!a.includes(l.pid))a.push(l.pid)});return z}
 /* 車種図鑑の写真（Wikimedia Commons。出典は zukan-credits.html） */
 let ZIMG={};try{fetch('zukan/index.json').then(r=>r.ok?r.json():{}).then(j=>{ZIMG=j||{}}).catch(()=>{})}catch(e){}
@@ -1569,7 +1570,7 @@ function openPref(pf){
   openSheet(`<b style="font-size:20px;display:block;text-align:center">${esc(pf)}</b>
    <div class="mapstat" style="margin-top:10px"><div><b>${L.filter(x=>vis.has(x.id)).length}</b><small>/${L.length}</small><span>スポット</span></div></div>
    <div class="catrow" style="justify-content:center;margin:10px 0">${Object.entries(CAT).filter(([k])=>k!=='st').map(([k,c])=>{const a=L.filter(x=>x.cat===k);return a.length?`<span class="chip">${c.n} ${a.filter(x=>vis.has(x.id)).length}/${a.length}</span>`:''}).join('')}</div>
-   <div class="list">${L.filter(x=>vis.has(x.id)).slice(0,30).map(x=>`<button class="li press" data-spot="${esc(x.id)}">${spotMark(x,true,36)}<div class="t"><b>${esc(x.n)}</b><span>${CAT[x.cat].n}</span></div></button>`).join('')||'<p class="note" style="text-align:center;padding:12px">まだ記録したスポットがありません。</p>'}</div>
+   <div class="list">${L.filter(x=>vis.has(x.id)).map(x=>`<button class="li press" data-spot="${esc(x.id)}">${spotMark(x,true,36)}<div class="t"><b>${esc(x.n)}</b><span>${CAT[x.cat].n}</span></div></button>`).join('')||'<p class="note" style="text-align:center;padding:12px">まだ記録したスポットがありません。</p>'}</div>
    <div class="row" style="margin-top:14px"><button class="btn sub press" id="pfback">マップに戻る</button><button class="btn press" id="pfgo">${esc(pf)}のスポットを見る</button></div>`);
   bindClose();
   $('#pfback').onclick=()=>{closeSheet();setTimeout(openMap,260)};
@@ -1585,14 +1586,20 @@ let smMk=[],smRd=null,smSt=null; // 地図の点はすべてこの1枚に描く�
 let LF=null,smMap=null,smLayer=null,smMe=null,smSel=null,smWatch=null,smFollow=true,smHead=null,smPrev=null; // smFollow：現在地に合わせて地図を動かし続ける（指で動かしたら止め、現在地ボタンで戻す）
 const smR=(on,z)=>z<=7?(on?2.6:4.2):z<=9?(on?3.6:6.2):(on?5:8); // まだ行っていない所を大きく、行った所（灰色）を小さく（2026-11-17 鈴木さん） // 広い範囲では点を小さくして混み合いを減らす
 const TOUCHY=(navigator.maxTouchPoints||0)>0||('ontouchstart' in window);
+/* crossOrigin＝地図の部品の中で起きたエラーも本当の文で受け取る。?co=1 は、前の版が crossOrigin なしで端末に残した控えを使わせないため（使うと「Script error.」のまま） */
+/* 地図を閉じたあとに残った描き直し・ズーム終わりの処理を止める（2026-12-20）。
+   Leaflet 1.9.4 は、動いている最中に remove() すると、消えた描画面に描こうとして「Script error.」を出していた */
+function smGuard(L){if(!L||!L.Canvas||L.__smg)return;L.__smg=1;
+  const rd=L.Canvas.prototype._redraw;L.Canvas.prototype._redraw=function(){if(!this._ctx){this._redrawRequest=null;return}return rd.call(this)};
+  const rm=L.Map.prototype.remove;L.Map.prototype.remove=function(){this.stop();const r=rm.call(this);this._animatingZoom=false;return r}}
 function loadLeaflet(){
   if(window.L&&L.map)return Promise.resolve(window.L);
   if(LF)return LF;
   LF=new Promise((ok,ng)=>{setTimeout(()=>{if(!(window.L&&L.map)){LF=null;ng(new Error('timeout'))}},15000);
     const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
-    const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    const js=document.createElement('script');js.crossOrigin='anonymous';js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js?co=1';
     js.onload=()=>{const c2=document.createElement('link');c2.rel='stylesheet';c2.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css';document.head.appendChild(c2);
-      const j2=document.createElement('script');j2.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js';j2.onload=j2.onerror=()=>ok(window.L);document.head.appendChild(j2)};js.onerror=()=>{LF=null;ng(new Error('leaflet'))};document.head.appendChild(js)});
+      const j2=document.createElement('script');j2.crossOrigin='anonymous';j2.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js?co=1';j2.onload=j2.onerror=()=>{smGuard(window.L);ok(window.L)};document.head.appendChild(j2)};js.onerror=()=>{LF=null;ng(new Error('leaflet'))};document.head.appendChild(js)});
   return LF;
 }
 const smList=()=>SPOTS.filter(x=>x.la!=null&&(spotCat==='all'?x.cat!=='st':x.cat===spotCat)&&(!smWant||wantSet().has(x.id)));
@@ -1616,9 +1623,10 @@ function loadMapLibre(){
   return MLP;
 }
 function smBase(L){
-  const pale=()=>{if(smMap)L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,maxNativeZoom:18,className:'smtile',attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(smMap)};
+  const m0=smMap; // 2026-12-23
+  const pale=()=>{if(smMap&&smMap===m0)L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,maxNativeZoom:18,className:'smtile',attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(smMap)};
   loadMapLibre().then(st=>{
-    if(!smMap)return;if(!st){pale();return}
+    if(!smMap||smMap!==m0)return;if(!st){pale();return}
     try{smSty=st;smGL=L.maplibreGL({style:settings.mapDark?smDarkStyle(st):JSON.parse(JSON.stringify(st)),attributionControl:false}).addTo(smMap);
       smMap.attributionControl.addAttribution('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>')}
     catch(e){pale()}});
@@ -1642,7 +1650,7 @@ function smApplyDark(){const m=$('.smap');if(m)m.classList.toggle('dk',!!setting
 let smWL=null;
 function smAwake(on){
   try{const SFp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpotFence;if(SFp&&SFp.keepAwake)Promise.resolve(SFp.keepAwake({on})).catch(()=>{})}catch(e){}
-  try{if(on){if(navigator.wakeLock&&!smWL&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(w=>{smWL=w;w.addEventListener('release',()=>{smWL=null})}).catch(()=>{})}
+  try{if(on){if(navigator.wakeLock&&!smWL&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(w=>{if(!smMap||smWL){w.release().catch(()=>{});return}smWL=w;w.addEventListener('release',()=>{smWL=null})}).catch(()=>{})}
     else if(smWL){smWL.release().catch(()=>{});smWL=null}}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&smMap)smAwake(true)}); // 画面を戻したら取り直す（ブラウザは裏に回ると自動で外す）
@@ -1656,7 +1664,7 @@ function smOnOri(e){
   const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(h+so+360)%360; // 横向きにしたぶんを足す
   smCompass=h;if(smMoving)return;
   if(smHead!=null&&Math.abs(((h-smHead+540)%360)-180)<3)return; // 3度未満は動かさない（ちらつき防止）
-  smHead=h;if(!smCmpRaf)smCmpRaf=requestAnimationFrame(()=>{smCmpRaf=0;if(smMap&&here)smShowMe()})}
+  smHead=h;if(!smCmpRaf)smCmpRaf=requestAnimationFrame(()=>{smCmpRaf=0;if(smMap&&here)smShowMe(true)})}
 function smCompassStart(){
   if(smCmpOn)return;smCmpOn=true;
   const go=()=>{if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',smOnOri);else window.addEventListener('deviceorientation',smOnOri)};
@@ -1685,8 +1693,9 @@ function openSpotMap(focusId){
   $('#smWant').onclick=()=>{smWant=!smWant;$('#smWant').setAttribute('aria-pressed',smWant);smCard(null);smDraw(true);if(smWant&&!wantSet().size)toast('行きたいリストはまだ空です。スポットのカードの「★」で追加できます')};
   $('#smlb').onclick=smListOpen;
   const ac=$('[data-smc][aria-pressed="true"]');if(ac)ac.scrollIntoView({inline:'center',block:'nearest'});
+  const smTok=(window.__smTok=(window.__smTok||0)+1); // 開くたびに番号を変え、閉じて開き直す前の読み込みは使わない
   loadLeaflet().then(L=>{
-    if(!$('#smapc'))return;
+    if(!$('#smapc')||smTok!==window.__smTok||smMap)return;
     $('#smapc').innerHTML='';
     if(TOUCHY&&L.Draggable)L.Draggable.prototype.options.clickTolerance=10; // 指のブレでタップが消えないように
     smMap=L.map('smapc',{zoomControl:false,preferCanvas:true,minZoom:5,maxZoom:18,worldCopyJump:false,maxBounds:[[18,118],[50,160]]});
@@ -1796,10 +1805,11 @@ function smCard(id){
   $('#smgo').onclick=()=>openSpot(id,()=>{smDraw(false);smCard(id)});
   $('#smstar').onclick=()=>{const on=toggleWant(id);toast(on?'行きたいリストに入れました':'行きたいリストから外しました');smDraw(false);smCard(id)};
 }
-function smShowMe(){
+let smPanAt='';
+function smShowMe(turn){
   if(!smMap||!here)return;
   const ll=[here.la,here.lo];
-  if(smFollow)smMap.panTo(ll,{animate:true}); // 自分を中心に（指で地図を動かした後は止まる）
+  if(smFollow&&!(turn&&smPanAt===ll.join())){smPanAt=ll.join();smMap.panTo(ll,{animate:true})} // 自分を中心に（指で地図を動かした後は止まる）。向きだけ変わったときは動かさない（3度ごとに地図を描き直していた・2026-12-23）
   if(!smMe){const L=window.L;
     smMe=L.layerGroup([L.circleMarker(ll,{renderer:smRd,radius:14,stroke:false,fillColor:'#2f7cf6',fillOpacity:.18,interactive:false}),
       L.marker(ll,{icon:L.divIcon({className:'smme',html:'<i></i>',iconSize:[26,26],iconAnchor:[13,13]}),interactive:false,keyboard:false,zIndexOffset:1000})]).addTo(smMap)}
@@ -1819,7 +1829,7 @@ function smSetHead(c){
   smHead=(Math.atan2(y,x)/r+360)%360;smPrev=p}
 /* 地図を開いている間だけ現在地を見て、青い点を動かす。位置の許可がまだの人には、地図を開いただけでは聞かない（現在地ボタンを押したときから） */
 function smStartWatch(){
-  if(smWatch!=null||!navigator.geolocation)return;
+  if(smWatch!=null||!navigator.geolocation||!smMap)return; // 地図を閉じたあとに位置が返ってきても、監視は始めない
   smWatch=navigator.geolocation.watchPosition(p=>{if(!smMap)return;smSetHead(p.coords);here={la:p.coords.latitude,lo:p.coords.longitude,label:'現在地'};smShowMe();if(smRtDay)smRtTick(p.coords)},()=>{},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
 }
 function smSetFollow(on){smFollow=on;const b=$('#smloc');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
@@ -1845,7 +1855,7 @@ function moData(m){const e=moEnd(m),sp=spotlog.filter(v=>v.d>=m&&v.d<=e).map(v=>
   return {us,ex,ppl:[...new Set(ex.map(l=>l.pid))],dayMax:Math.max(0,...Object.values(byD).map(x=>x.size)),gpMax:gpMaxOf(ex),
     newp:new Set(ex.filter(l=>first(l.pid)===l.d).map(l=>l.pid)).size,
     again:new Set(ex.filter(l=>first(l.pid)<m).map(l=>l.pid)).size,
-    same:new Set(ex.filter(l=>{const c=l.car||person(l.pid)||{};return c.maker&&c.maker!=='その他'&&c.maker===me.maker}).map(l=>l.pid)).size}}
+    same:new Set(ex.filter(l=>{const c=l.car||person(l.pid)||{};return c.maker&&c.maker!=='その他'&&c.maker===(l.my||me).maker}).map(l=>l.pid)).size}} // 2026-12-23 今日の車を替えると達成が消えていた
 const QPOOL=[
  {k:'eki3',t:'道の駅を3か所',s:'今月のうちに、別々の道の駅で記録',ic:'pin',g:3,f:d=>d.us.filter(x=>x.cat==='eki').length},
  {k:'tg2',t:'峠を2か所走る',s:'今月のうちに、峠のスポットを2か所記録',ic:'mountain',g:2,f:d=>d.us.filter(x=>x.cat==='tg').length},
@@ -1923,7 +1933,9 @@ function rwStats(v){const nt=x=>String(x.nt||''),dc={};
     henro:v.filter(x=>nt(x).includes('四国八十八箇所 第')).length,saigoku:v.filter(x=>nt(x).includes('西国三十三所 第')).length,
     bando:v.filter(x=>nt(x).includes('坂東三十三観音 第')).length,chichibu:v.filter(x=>nt(x).includes('秩父三十四観音 第')).length,
     dMizuDam:D.filter(c=>c.has('mizu')&&c.has('dam')).length,dTeraEki:D.filter(c=>c.has('tera')&&c.has('eki')).length,dCat:Math.max(0,...D.map(c=>c.size))}}
-function ekiFullStats(vs){const full=PREFS.filter(pf=>{const L=SPOTS.filter(x=>x.cat==='eki'&&inPref(x,pf));return L.length&&L.every(x=>vs.has(x.id))});return {ekiFull:full.length,gmEki:full.includes('群馬')?1:0}}
+let ekiBy=null; // 県ごとの道の駅の番号（全国の約1.5万か所を県の数だけ調べ直していたので、1度だけ作る・2026-12-23）
+function ekiFullStats(vs){if(!ekiBy||ekiBy.n!==SPOTS.length){const E=SPOTS.filter(x=>x.cat==='eki');ekiBy={n:SPOTS.length,l:PREFS.map(pf=>[pf,E.filter(x=>inPref(x,pf)).map(x=>x.id)])}}
+  const full=ekiBy.l.filter(([,L])=>L.length&&L.every(id=>vs.has(id))).map(x=>x[0]);return {ekiFull:full.length,gmEki:full.includes('群馬')?1:0}}
 const gotList=s=>BADGES.filter(b=>b.f(s)>=b.g);
 let pins=store.get('pins2',null);
 const PIN_MAX=8;let nearOpen=false;
@@ -2105,7 +2117,7 @@ function openRow(){if(incoming&&person(incoming)){const p=person(incoming);retur
 /* 交換画面の帯と印（2026-11-17） */
 function exMet(n){return n?`<span class="exmet again">再会 ♥${n}</span>`:'<span class="exmet new">はじめて</span>'}
 function exBand(){const t=today(),L=log.filter(l=>l.d===t&&l.pid),n=new Set(L.map(l=>l.pid)).size,st=myStats();
-  const B=BADGES.filter(b=>(b.ic==='swap'||b.ic==='people')&&(b.f(st)||0)<b.g).map(b=>[b,b.g-(b.f(st)||0)]).sort((a,b)=>a[1]-b[1])[0];
+  const B=BADGES.filter(b=>(b.ic==='swap'||b.ic==='people')&&!/^(gp|day)\d/.test(b.k)&&(b.f(st)||0)<b.g).map(b=>[b,b.g-(b.f(st)||0)]).sort((a,b)=>a[1]-b[1])[0];
   return `<div class="exband"><span>${PEOPLEI}今日の交換 <b>${n}</b>人</span>${B?`<i></i><span>あと <b>${B[1]}</b>${B[0].ic==='people'?'人':'回'}で「${esc(B[0].t)}」</span>`:''}</div>`}
 function openSec(){if(!settings.showOpen)return '';const l=openList();
   if(!l.length)return openNeedPos?`<button class="li press" id="openPos" style="margin-top:16px;border-radius:16px;background:var(--surface)">${PEOPLEI}<div class="t"><b>近くでペタカー!を開いている人を探す</b><span>位置情報を使います（だいたいの場所だけ）</span></div><span class="d">›</span></button>`:'';
@@ -2151,7 +2163,7 @@ const charaImg=(r,cls='rpgchara')=>r.top?`<img class="${cls}" src="${charaSrc(r.
 const jobIdx=()=>{const k=settings.job;return k?RSTATS.findIndex(x=>x.k===k):-1};
 const ttlIdx=()=>{const i=BADGES.findIndex(b=>b.k===settings.title);return i<0?-1:i};
 const clsChip=r=>`<span class="lvchip"><b>Lv.${r.L}</b> ${esc(r.cls)}${r.title?` <span>【${esc(r.title)}】</span>`:''}</span>`;
-const KMROW=()=>`<span class="rkm"><i>総移動距離 <b id="rpgKm">${kmFmt(kmSum())}</b> km</i><i>スポット <b>${spotSet().size.toLocaleString()}</b> か所</i></span>`;
+const KMROW=()=>`<span class="rkm"><i>総移動距離 <b id="rpgKm">${kmFmt(kmSum())}</b> km</i><i>スポット <b>${spotNum().toLocaleString()}</b> か所</i></span>`;
 function rpgWindow(st){const r=rpgOf(st),mx=Math.max(100,...r.vals.map(v=>v[1]));
   const pct=r.next?Math.min(100,(r.e-r.cur)/(r.next-r.cur)*100):100;
   return `<div class="rpg" role="group" aria-label="ステータス">${r.top?`<div class="rpgstage" style="background-image:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 45%,rgba(255,255,255,0) 65%),url(chara/bg_${r.top}.jpg)"><div class="hd onimg"><div class="lvn"><small>Lv.</small>${r.L}</div><div><span class="lv">クラス</span><span class="job">${esc(r.cls)}</span>${r.title?`<span class="ttl">称号【${esc(r.title)}】</span>`:''}${KMROW()}</div></div>${charaImg(r)}</div>`:`<div class="hd"><div class="lvn"><small>Lv.</small>${r.L}</div><div><span class="lv">クラス</span><span class="job">${esc(r.cls)}</span>${r.title?`<span class="ttl">称号【${esc(r.title)}】</span>`:''}${KMROW()}</div></div>`}
@@ -2182,7 +2194,7 @@ function openRpgHelp(){openSheet(`<b style="font-size:20px;display:block;text-al
   <div class="list" style="margin-top:8px">${RSTATS.map(x=>`<div class="li" style="display:block"><b>${x.n}</b> <span class="note">→ ${x.cls}</span><div class="note" style="margin-top:2px">${x.src.map(([,t,p])=>`${t} +${p}`).join('・')}</div></div>`).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="btn press" data-close>閉じる</button></div>`);bindClose()}
 // クラスアップの音：きらっと上がるアルペジオ＋やわらかい和音（ベル系の音色）
-let fanA=null;function fanfare(){if(settings.sound===false)return;try{const C=window.AudioContext||window.webkitAudioContext;if(fanA&&(fanA.state==='closed'||fanA.state==='interrupted')){try{fanA.close()}catch(e){}fanA=null}const a=fanA||(fanA=new C());if(a.state!=='running')a.resume();const t=a.currentTime+.05;
+let fanA=null;function fanfare(){if(settings.sound===false)return;try{const C=window.AudioContext||window.webkitAudioContext;if(fanA&&(fanA.state==='closed'||fanA.state==='interrupted')){try{fanA.close()}catch(e){}fanA=null}const a=fanA||(fanA=new C());if(a.state!=='running')Promise.resolve(a.resume()).catch(()=>{});const t=a.currentTime+.05;
   const out=a.createGain();out.gain.value=.9;out.connect(a.destination);
   const dl=a.createDelay();dl.delayTime.value=.13;const fb=a.createGain();fb.gain.value=.28;const wet=a.createGain();wet.gain.value=.22;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(out); // ほんのり響き
   const bell=(f,d,len,v)=>{[[1,'sine',v],[2,'sine',v*.28],[3.01,'sine',v*.08],[1.003,'triangle',v*.35]].forEach(([m,ty,vv])=>{const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f*m;
@@ -2192,7 +2204,8 @@ let fanA=null;function fanfare(){if(settings.sound===false)return;try{const C=wi
   [[2093,.55],[2637,.63],[3136,.71]].forEach(([f,d])=>bell(f,d,.5,.035));                         // きらきら
 }catch(e){}}
 function checkLevelUp(){if(syncFrame()&&!$('#sh')){render();return}if(me.sample)return;const st0=myStats(),r0=rpgOf(st0),pl=store.get('lv1',null),prev=store.get('cls4',null),now=r0.jobs.map(x=>x.p>0?x.ri:-1);
-  store.set('lv1',r0.L);store.set('cls4',now);const up=prev?now.findIndex((v,i)=>v>0&&v>(prev[i]??-1)):-1,r=up>=0?rpgOf({...st0,job:up}):r0;
+  if(r0.L!==pl)store.set('lv1',r0.L);if(JSON.stringify(now)!==JSON.stringify(prev))store.set('cls4',now); // 同じ値なら保存しない（描くたびに全記録を保存し直し、もう1台の画面を止めていた・2026-12-23）
+  const up=prev?now.findIndex((v,i)=>v>0&&v>(prev[i]??-1)):-1,r=up>=0?rpgOf({...st0,job:up}):r0;
   if(up>=0){fanfare();buzz([40,40,40,40,120]);
   $('#lvup').innerHTML=`<div class="lvup" id="lvo" role="dialog" aria-modal="true" aria-label="クラスアップ"><div class="rpg"><h3>CLASS UP!</h3>
    ${charaImg(r,'lvchara')}<p>${esc(me.name)}のクラスが</p><p class="cn">${esc(r.ri===1?'一人前の'+r.cls:r.cls)}</p><p>に上がった！</p><p class="lvn2">「ジョブをえらぶ」で転職できます</p>
@@ -2235,7 +2248,7 @@ const views={
   ${evBan()?(k=>{const E=EVENTS[k];return `<button class="yrcard trip press" id="evbanb" data-ev="${k}" style="background-image:linear-gradient(90deg,rgba(12,12,16,.94) 0%,rgba(12,12,16,.7) 50%,rgba(12,12,16,.2) 100%),url(&quot;${E.bg}&quot;)"><span class="yk" style="color:#ff6a6a">EVENT CHECK-IN</span><b>${esc(E.name)}</b><span class="ys">${esc(E.when||'')} · ${esc(E.venue)}<br>会場でチェックインするとプラチナのリワード</span><span class="ya" aria-hidden="true">›</span></button>`})(evBan()):wrapY()?`<button class="yrcard press" id="wrapb" style="margin-top:10px"><span class="yk">PETACAR ${wrapY()}</span><b>${wrapY()}年のまとめ</b><span class="ys">この1年の出会いとスポットを振り返る</span><span class="ya" aria-hidden="true">›</span></button>`:''}
   ${evCard()?'<div class="sec">イベント</div>'+evCard():''}
   <div class="sec hsec">最近の交換<button class="seclink" id="allrec">すべて見る ›</button></div>
-  <div class="list">${log.slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4).map(l=>{const p=person(l.pid);return `<button class="li press" data-p="${p.id}">${stamp(p,{size:44,ev:l.ev,sz:l.sz,fr:l.fr,kira:l.kira,rare:l.rare,v:l.v,im:l.im,rg:l.rg})}<div class="t"><b>${supM(p)}${esc(p.name)} ${l.kira?'<span class="tag kira">EX</span>':l.rare?'<span class="tag rare">レア</span>':''}</b><span>${esc(placeOf(l))}</span></div><span class="d">${fmtD(l.d)}</span></button>`}).join('')}</div>`;
+  <div class="list">${log.slice().reverse().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4).map(l=>{const p=person(l.pid);return `<button class="li press" data-p="${p.id}">${stamp(p,{size:44,ev:l.ev,sz:l.sz,fr:l.fr,kira:l.kira,rare:l.rare,v:l.v,im:l.im,rg:l.rg})}<div class="t"><b>${supM(p)}${esc(p.name)} ${l.kira?'<span class="tag kira">EX</span>':l.rare?'<span class="tag rare">レア</span>':''}</b><span>${esc(placeOf(l))}</span></div><span class="d">${fmtD(l.d)}</span></button>`}).join('')}</div>`;
  },
  ex(){
   const on=nearOn();
@@ -2371,7 +2384,7 @@ const unseen=()=>{const g=gotKeys();if(!seenB){seenB=g;store.set('seen2',seenB)}
 const buzz=pat=>{try{navigator.vibrate&&navigator.vibrate(pat)}catch(e){}};
 /* 効果音：ファイルを使わず、その場で合成する */
 const sfx=(()=>{let A=null;
-  const ctx=()=>{try{if(A&&(A.state==='closed'||A.state==='interrupted')){try{A.close()}catch(e){}A=null}if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C()}if(A.state!=='running')A.resume();return A}catch(e){return null}};
+  const ctx=()=>{try{if(A&&(A.state==='closed'||A.state==='interrupted')){try{A.close()}catch(e){}A=null}if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C()}if(A.state!=='running')Promise.resolve(A.resume()).catch(()=>{});return A}catch(e){return null}};
   const noise=(a,len)=>{const b=a.createBuffer(1,Math.ceil(a.sampleRate*len),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n};
   const env=(a,t,peak,att,dec)=>{const g=a.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec);g.connect(a.destination);return g};
   const tone=(a,t,type,f0,f1,peak,dec,att=.004)=>{const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dec*.8);o.connect(env(a,t,peak,att,dec));o.start(t);o.stop(t+att+dec+.02)};
@@ -2443,7 +2456,7 @@ function showOnb(){
    <div class="slides" id="slides">${S.map(x=>`<section class="slide"><div class="art">${x.a}</div><h2>${x.h}</h2><p>${x.p}</p></section>`).join('')}</div>
    <div class="dots">${S.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button class="btn press" id="onbnext">次へ</button></div>`;
   const sl=$('#slides');let cur=0;
-  const upd=i=>{cur=i;$$('.dots i').forEach((d,j)=>d.classList.toggle('on',i===j));$('#onbnext').textContent=i===S.length-1?'はじめる':'次へ'};
+  const upd=i=>{const nb=$('#onbnext');if(!nb)return;cur=i;$$('#onb .dots i').forEach((d,j)=>d.classList.toggle('on',i===j));nb.textContent=i===S.length-1?'はじめる':'次へ'}; // 閉じた直後にiPhoneが遅れてscrollを送ってくるので、ボタンが無ければ何もしない
   sl.addEventListener('scroll',()=>upd(Math.round(sl.scrollLeft/sl.clientWidth)),{passive:true});
   const end=()=>{store.set('onb2',1);store.set('upd15',1);$('#onb').innerHTML=''}; // はじめての人には観光アップデートのお知らせは出さない
   $('#onbskip').onclick=end;
@@ -2519,7 +2532,7 @@ function wrapComment(w){const nm=String(me.name||'');let h=7;for(const c of nm+w
    [w.kira/8,[`EXを${w.kira}枚も引き当てました。強運の1年！`,`EX${w.kira}枚、キラッと輝く1年でしたね！`]],
    [w.evs/5,[`イベントにも${w.evs}回参加しました！`,`${w.evs}つのイベントに参加。にぎやかな1年でしたね！`]]
   ].map((x,i)=>[x[0],x[1],i]).sort((a,b)=>b[0]-a[0]);
-  const nx=w.Y+1,end=[`${nx}年も安全運転で、いいドライブを！`,`来年もたくさんペタッとしましょう！`,`${nx}年は、どこへ走りに行きますか？`,`来年も、いい出会いがありますように！`];
+  const nx=+w.Y+1,end=[`${nx}年も安全運転で、いいドライブを！`,`来年もたくさんペタッとしましょう！`,`${nx}年は、どこへ走りに行きますか？`,`来年も、いい出会いがありますように！`];
   if(!(C[0][0]>=.25)){if(!w.ex&&!w.sp&&!w.km)return {t:`${nx}年は、たくさんペタッとしましょう！`,s:'スポットを巡ったり、会った人とスタンプを交換したりすると、ここに1年の記録がたまります。'};
     return {t:pk([`ペタカー!と過ごした${w.Y}年、ありがとうございました！`,`少しずつ、思い出が増えてきましたね！`,`${w.Y}年の思い出が、ここに残っています！`],0),s:pk(end,1)}}
   return {t:pk(C[0][1],0),s:C[1]&&C[1][0]>=.5?pk(C[1][1],1)+' '+pk(end,2):pk(end,2)}}
@@ -2603,7 +2616,7 @@ async function drawBg(g,W,H,o){const bg=o.bg||{kind:'preset',id:'night'},ring=ok
   const cover=(im,yp)=>{const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(H-h)*yp/100,w,h)};
   const photo=bg.kind==='photo'&&typeof bg.src==='string'?IMG(bg.src):null;
   if(photo&&/^data:image\//.test(photo)){const im=await loadImg(photo);if(im){cover(im,okNum(bg.y,0,100,50));return okNum(bg.dim,0,1,.35)}}
-  const pre=Object.hasOwn(BGS,bg.id)?bg.id:'ring',url=(BGS[pre].css(ring).match(/url\(([^)]+)\)/)||[])[1];
+  const pre=Object.prototype.hasOwnProperty.call(BGS,bg.id)?bg.id:'ring',url=(BGS[pre].css(ring).match(/url\(([^)]+)\)/)||[])[1];
   if(url){const im=await loadImg(url);if(im){cover(im,50);return .35}}
   if(pre==='carbon'){g.fillStyle='#1b1e22';g.fillRect(0,0,W,H);g.save();g.strokeStyle='#25292e';g.lineWidth=17;for(let x=-H;x<W;x+=34){g.beginPath();g.moveTo(x,H);g.lineTo(x+H,0);g.stroke()}g.restore();return .2}
   const gr=g.createLinearGradient(0,0,W*.5,H*1.1);gr.addColorStop(0,ring);gr.addColorStop(1,'#11161c');g.fillStyle=gr;g.fillRect(0,0,W,H);return .15}
@@ -2630,7 +2643,7 @@ async function shareImage(){
   T(`Lv.${r.L} ${r.cls}${me.official?' ・ 公式':''}`,W/2,452,32,'700');
   const car=[carLabel(me),me.pref].filter(x=>x&&x!=='未設定'&&x!=='—').join(' ・ ');if(car)T(car,W/2,494,28,'500','center','rgba(255,255,255,.85)');
   const km=await totalKm().catch(()=>kmSum());
-  [[String(got.length),'リワード'],[String(log.length),'交換回数'],[String(spotSet().size),'訪れたスポット'],[kmFmt(km),'総移動距離 km']].forEach(([v,l],i)=>{const x=90+i*230;box(x,526,210,150,28,'rgba(255,255,255,.14)','rgba(255,255,255,.28)');
+  [[String(got.length),'リワード'],[String(log.length),'交換回数'],[String(spotNum()),'訪れたスポット'],[kmFmt(km),'総移動距離 km']].forEach(([v,l],i)=>{const x=90+i*230;box(x,526,210,150,28,'rgba(255,255,255,.14)','rgba(255,255,255,.28)');
     T(v,x+105,616,fit(v,186,72,'700','"JetBrains Mono",monospace'),'700','center','#fff','"JetBrains Mono",monospace');T(l,x+105,658,25)});
   // 交換したスタンプ（重ねて並べる。いちばん仲良しが一番上）
   T(fr.total?'交換したスタンプ':'まだ交換したスタンプはありません',W/2,730,30,'700','center','rgba(255,255,255,.92)');
@@ -2799,7 +2812,7 @@ function shopPrompt(x){if(shopToday(x.id)||isEv(x)&&!evOpen(x))return;shopReady.
   if($('#sh')){ // 別の画面を開いているときは、上からの通知で知らせる
     $('#pnote').innerHTML=`<button class="pnote press" id="pnb"><span class="pic" aria-hidden="true">P</span><div class="t"><div class="h"><b>ペタカー!</b><span>いま</span></div><b>${esc(x.name)}の${shopStampName(x)}がもらえます</b><span>タップして受け取る</span></div></button>`;
     clearTimeout(pnT);pnT=setTimeout(()=>{const e=$('#pnb');if(e){e.classList.add('out');setTimeout(()=>$('#pnote').innerHTML='',300)}},20000);
-    $('#pnb').onclick=()=>{clearTimeout(pnT);$('#pnote').innerHTML='';closeSheet();setTimeout(()=>shopPrompt(x),280)};return}
+    $('#pnb').onclick=()=>{if(typeof exBusy==='function'&&exBusy()){toast('交換が終わってから、もう一度押してください');return}clearTimeout(pnT);$('#pnote').innerHTML='';closeSheet();setTimeout(()=>shopPrompt(x),280)};return}
   openSheet(`<div class="result shopseal"><div class="note" style="font-weight:700;color:var(--accent)">${isEv(x)?'イベント会場':'協力店'}に5分いました</div>${shopStamp(x,150)}<b style="font-size:20px">${esc(x.name)}</b>
     <div class="note">${isEv(x)?'このイベントの日だけのイベントスタンプがもらえます':'この店だけのストアスタンプがもらえます'}</div></div>
    <button class="btn press" id="shopGet" style="margin-top:14px">${isEv(x)?'イベントスタンプをもらう':'ストアスタンプをもらう'}</button><button class="btn sub press" style="margin-top:10px" data-close>あとで</button>`);
@@ -2807,8 +2820,8 @@ function shopPrompt(x){if(shopToday(x.id)||isEv(x)&&!evOpen(x))return;shopReady.
 async function shopGrant(x){if(shopToday(x.id)||isEv(x)&&!evOpen(x)){closeSheet();return}
   const b=$('#shopGet');if(b){b.disabled=true;b.textContent='確認しています…'}
   const ok=await shopCheck(x);if(!ok){if(b){b.disabled=false;b.textContent=isEv(x)?'イベントスタンプをもらう':'ストアスタンプをもらう'}return}
-  if(shopToday(x.id)){closeSheet();return} // 待っている間に別の受け取りで記録済みなら二重にしない
-  const first=!shopDays(x.id);shoplog.push({id:x.id,d:today()});saveShop();shopReady.delete(x.id);sfx.chime();buzz([40,40,80]);closeSheet();render();
+  if(shopToday(x.id)){if($('#shopGet')===b)closeSheet();return} // 待っている間に別の受け取りで記録済みなら二重にしない
+  const first=!shopDays(x.id);shoplog.push({id:x.id,d:today()});saveShop();shopReady.delete(x.id);sfx.chime();buzz([40,40,80]);if($('#shopGet')===b)closeSheet();else if($('#sh')){toast(`${x.name}の${shopStampName(x)}をもらいました`);return}render();
   setTimeout(()=>{openSheet(`<div class="result">${shopStamp(x,170)}<b style="font-size:22px">${first?`${shopStampName(x)}をゲット！`:`来店 ${shopDays(x.id)}日目`}</b><div class="note">${esc(x.name)}</div></div>
     <div class="row" style="margin-top:14px"><button class="btn sub press" data-close>閉じる</button><button class="btn press" id="shopCol">コレクションで見る</button></div>`);
     bindClose();$('#shopCol').onclick=()=>{closeSheet();colView='shop';store.set('colv2',colView);tab='col';render()}},280)}
@@ -2923,7 +2936,7 @@ function openReport(id,back){
   bindClose();
   $$('[name=rr]').forEach(r=>r.onchange=()=>$('#rsend').disabled=false);
   $('#rcancel').onclick=()=>{if(Date.now()-sheetAt<500)return;back()};
-  $('#rsend').onclick=()=>{const bk=$('#rblk').checked,ri=$('[name=rr]:checked');C.report({target:id,reason:ri?REASONS[+ri.value]:'',text:($('#rtx')||{}).value||''}).catch(()=>{});if(bk){blocked.add(id);saveBlk()}closeSheet();render();toast(bk?'通報してブロックしました。ご協力ありがとうございます':'通報しました。ご協力ありがとうございます')};
+  $('#rsend').onclick=()=>{const bk=$('#rblk').checked,ri=$('[name=rr]:checked');C.report({target:id,reason:ri?REASONS[+ri.value]:'',text:($('#rtx')||{}).value||''}).catch(()=>setTimeout(()=>toast('通報を送れませんでした。もう一度お試しください'),2500));if(bk){blocked.add(id);saveBlk()}closeSheet();render();toast(bk?'通報してブロックしました。ご協力ありがとうございます':'通報しました。ご協力ありがとうございます')};
 }
 function confirmBlock(id,back){
   const p=person(id);
@@ -2954,7 +2967,7 @@ function openDelete(){
   bindClose();
   $('#dchk').onchange=e=>$('#dyes').disabled=!e.target.checked;
   $('#dno').onclick=()=>{if(Date.now()-sheetAt<500)return;openSettings()};
-  $('#dyes').onclick=async()=>{$('#dyes').disabled=true;try{await C.deleteAccount();try{await window.__phoClear()}catch(e){}toast('アカウントを削除しました');setTimeout(()=>location.reload(),1500)}catch(e){$('#dyes').disabled=false;toast('削除できませんでした。もう一度お試しください')}};
+  $('#dyes').onclick=async()=>{$('#dyes').disabled=true;try{await C.deleteAccount();try{await window.__phoClear()}catch(e){}toast('アカウントを削除しました');setTimeout(()=>location.reload(),1500)}catch(e){const b=$('#dyes');if(b)b.disabled=false;toast('削除できませんでした。もう一度お試しください')}};
 }
 const DOCS={
 tokusho:['特定商取引法に基づく表記',`<ul><li><b>販売事業者</b>：SERAPHIX（セラフィクス）</li><li><b>運営責任者</b>：鈴木 隆宏</li><li><b>所在地・電話番号</b>：請求があったときは遅滞なく開示します。下記のメールアドレスへご連絡ください</li><li><b>メールアドレス</b>：info@seraphix-jp.com</li><li><b>販売価格</b>：サポーター 月額300円（税込）</li><li><b>支払方法・時期</b>：iPhone版は App Store の決済。初回は申し込み時、以後1か月ごとに自動で請求されます</li><li><b>提供時期</b>：決済の完了後すぐ</li><li><b>解約</b>：次の更新日の24時間前までに、App Store のサブスクリプションの設定から。解約後も期間の終わりまで有効です</li><li><b>返品・返金</b>：デジタルサービスのため返金しません（App Store の返金の規定によるものを除く）</li></ul>`],
@@ -3016,7 +3029,7 @@ window.__phoClear=()=>PDB.clear().catch(()=>{});
 let pholog=(store.get('pho1',[])||[]).filter(x=>x&&typeof x.id==='string');
 const savePho=()=>store.set('pho1',pholog.slice(-2000));
 const phoCache={};
-async function phoSrc(id){if(id in phoCache)return phoCache[id];let v=null;try{v=await PDB.get(id)}catch(e){}return phoCache[id]=typeof v==='string'?v:null}
+async function phoSrc(id){if(id in phoCache)return phoCache[id];let v=null;try{v=await PDB.get(id)}catch(e){return null}return phoCache[id]=typeof v==='string'?v:null} // 失敗は覚えない（次に開いたときに読み直す・2026-12-23）
 // data-pho の付いた img に、端末に保存した写真を入れる（描画のあとに呼ぶ）
 function hydratePho(){$$('img[data-pho]').forEach(async im=>{const s=await phoSrc(im.dataset.pho);if(s){im.src=s;im.closest('.stamp')&&im.closest('.stamp').classList.remove('nopho')}})}
 const phoOfSpot=id=>pholog.filter(x=>x.spot===id);
@@ -3048,18 +3061,18 @@ function openPhoto(spotId,back,redo){const x=SP(spotId);if(!x)return;
   const draw=()=>{if(!st.src)return;const s=base()*st.z,mx=(st.w*s-V)/2,my=(st.h*s-V)/2;st.x=Math.max(-mx,Math.min(mx,st.x));st.y=Math.max(-my,Math.min(my,st.y));
     img.style.width=st.w*s+'px';img.style.height=st.h*s+'px';img.style.transform=`translate(calc(-50% + ${st.x}px),calc(-50% + ${st.y}px))`};
   const load=f=>{if(!f)return;$('#ferr').hidden=true;
-    loadPhoto(f,1600).then(({src,w,h})=>{st={...st,src,w,h,z:1,x:0,y:0};img.src=src;$('#pickHint').hidden=true;$('#zoom').value=1;$('#pdone').disabled=false;draw()})
-      .catch(()=>{const e=$('#ferr');e.hidden=false;e.textContent='この写真は読み込めませんでした。JPEGの写真で試してください。'})};
+    loadPhoto(f,1600).then(({src,w,h})=>{if(!$('#pdone'))return;st={...st,src,w,h,z:1,x:0,y:0};img.src=src;$('#pickHint').hidden=true;$('#zoom').value=1;$('#pdone').disabled=false;draw()}) // 読み込み中にシートを閉じた
+      .catch(()=>{const e=$('#ferr');if(!e)return;e.hidden=false;e.textContent='この写真は読み込めませんでした。JPEGの写真で試してください。'})};
   $('#pfile').onchange=$('#pcam').onchange=e=>load(e.target.files[0]);
   $('#zoom').oninput=e=>{st.z=+e.target.value;draw()};
   let drag=null;
-  crop.onpointerdown=e=>{drag={x:e.clientX-st.x,y:e.clientY-st.y};crop.setPointerCapture(e.pointerId)};
+  crop.onpointerdown=e=>{if(!st.src)return;drag={x:e.clientX-st.x,y:e.clientY-st.y};crop.setPointerCapture(e.pointerId)};
   crop.onpointermove=e=>{if(!drag)return;st.x=e.clientX-drag.x;st.y=e.clientY-drag.y;draw()};
   crop.onpointerup=crop.onpointercancel=()=>drag=null;
   $('#pdone').onclick=async()=>{if(!st.src)return;const O=480,k=O/V,s=base()*st.z*k,cv=document.createElement('canvas');cv.width=cv.height=O;const g=cv.getContext('2d');
     g.beginPath();g.arc(O/2,O/2,O/2,0,Math.PI*2);g.clip();g.drawImage(img,O/2+st.x*k-st.w*s/2,O/2+st.y*k-st.h*s/2,st.w*s,st.h*s);
     const url=cv.toDataURL('image/jpeg',.82),id=redo?redo.id:'ph'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);$('#pdone').disabled=true;
-    try{await PDB.put(id,url)}catch(e){toast('保存できませんでした（スマホの空き容量を確認してください）');$('#pdone').disabled=false;return}
+    try{await PDB.put(id,url)}catch(e){toast('保存できませんでした（スマホの空き容量を確認してください）');const pb=$('#pdone');if(pb)pb.disabled=false;return}
     phoCache[id]=url;if(redo){sfx.chime();closeSheet();render();toast('写真を入れ直しました');return}const first=!pholog.length;pholog.push({id,spot:spotId,d:today(),t:Date.now()});savePho();sfx.chime();closeSheet();render();
     setTimeout(()=>{openSheet(`<div class="result">${phoStamp(pholog[pholog.length-1],170)}<b style="font-size:22px">${first?'はじめてのフォトカード！':'フォトカードを作りました'}</b><div class="note">${esc(x.n)} · ${dotD(today())}</div></div>
       <div class="row" style="margin-top:14px"><button class="btn sub press" data-close>閉じる</button><button class="btn press" id="phTrip">今日の旅のしおり</button></div>`);
@@ -3119,16 +3132,20 @@ function tripOf(d){const sp=spotlog.map((v,i)=>({...v,i})).filter(v=>v.d===d&&SP
   // 移動距離：その日に記録した順にスポットを直線で結んだ合計（走った道のりは記録しないので目安）。同じスポットへの2回目も含めて順番どおりに結ぶ
   const legs=[];let km=0,prev=null;sp.forEach(v=>{const x=SP(v.id);if(x.la==null)return;if(prev&&prev.id!==x.id){const k=dist(prev,x);km+=k;legs.push({to:v.id,k})}prev=x});
   const ps=passLog.filter(x=>x.d===d&&person(x.pid)&&!blocked.has(x.pid)).sort((a,b)=>(a.t||0)-(b.t||0));
-  return {d,spots,ppl,ex,km,legs,pass:ps.length,passes:ps,niceS:ps.filter(x=>x.nice).length,niceG:ps.filter(x=>x.got).length,photos:phoOfDay(d),prefs:[...new Set(spots.map(v=>SP(v.id).pref.split('・')[0]))]}}
+  return {d,spots,ppl,ex,km,legs,pass:new Set(ps.map(x=>x.pid)).size,passes:ps,niceS:new Set(ps.filter(x=>x.nice).map(x=>x.pid)).size,niceG:new Set(ps.filter(x=>x.got).map(x=>x.pid)).size,photos:phoOfDay(d),prefs:[...new Set(spots.map(v=>SP(v.id).pref.split('・')[0]))]}}
 const kmTxt=k=>k<1?'1km未満':'約'+(k<10?k.toFixed(1):Math.round(k))+'km';
 /* --- ドライブの記録：オンにした人だけ。アプリを開いている間の位置を、2分か100mごとに1点だけ、端末の中（IndexedDB rt）に保存。サーバーには送らない --- */
 const RT_KM=.1,RT_MS=120e3; // 2026-11-18 500m→100mごと（GPSの取り方は同じ・残す点が増えるだけ）
 let rtWatch=null,rtDay=null,rtPts=[],rtLast=null;
 async function rtGet(d){if(d===rtDay)return rtPts;let a=null;try{a=await PDB.rget(d)}catch(e){}return Array.isArray(a)?a:[]}
+let rtBad=false; // 今日の分をまだ読めていない＝保存すると前の点が消えるので、読めるまで書かない（2026-12-23）
+async function rtRead(d){if(d===rtDay&&!rtBad)return rtPts;const a=await PDB.rget(d);return Array.isArray(a)?a:[]} // rtGet と違い、読めなかったときは失敗で返す
 async function rtAdd(la,lo,acc,t){if(!(acc<=200)||!isFinite(la)||!isFinite(lo))return;const d=ymd(new Date(t));
-  if(rtDay!==d){rtPts=await rtGet(d);rtDay=d;const q=rtPts[rtPts.length-1];rtLast=q?{la:q[0],lo:q[1],t:q[2]}:null}
+  if(rtDay!==d){let a=[],ng=false;try{a=await rtRead(d)}catch(e){ng=true}rtPts=a;rtDay=d;rtBad=ng;const q=rtPts[rtPts.length-1];rtLast=q?{la:q[0],lo:q[1],t:q[2]}:null}
   if(rtLast){const k=dist(rtLast,{la,lo}),dt=t-rtLast.t;if(k<RT_KM&&!(dt>=RT_MS&&k>=.05))return} // 停まっている間は点を増やさない
-  rtPts.push([+la.toFixed(4),+lo.toFixed(4),t]);rtLast={la,lo,t};try{await PDB.rput(d,rtPts)}catch(e){}
+  rtPts.push([+la.toFixed(4),+lo.toFixed(4),t]);rtLast={la,lo,t};
+  if(rtBad)try{const a=await PDB.rget(d);if(rtBad&&rtDay===d){if(Array.isArray(a)&&a.length)rtPts=[...a,...rtPts];rtBad=false}}catch(e){}
+  if(!rtBad)try{await PDB.rput(d,rtPts)}catch(e){}
   const e=$('#rtn');if(e)e.textContent=rtPts.length;if(window.__tripLive&&d===today())window.__tripLive()}
 let rtDenied=false,rtDeniedTold=false; // 位置の許可がないとき：設定は変えず、この間だけ止める
 function rtStart(){if(rtWatch!=null||!settings.route||document.hidden||!navigator.geolocation)return;
@@ -3154,7 +3171,11 @@ function kmShow(k){document.querySelectorAll('#rpgKm,.kmTot').forEach(e=>{e.text
 function kmRecalc(){_spkN=-1;return totalKm().then(kmShow).catch(()=>{})}
 // SNSに出すとき：出発と到着のまわり（各1km）を消して、自宅の場所が分からないようにする
 function rtTrim(pts,km=1){const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+dist({la:pts[i-1][0],lo:pts[i-1][1]},{la:pts[i][0],lo:pts[i][1]}));
-  const tot=c[c.length-1]||0;if(tot<km*2.5)return [];return pts.filter((p,i)=>c[i]>=km&&c[i]<=tot-km)}
+  const tot=c[c.length-1]||0;if(tot<km*2.5)return [];
+  // 走った距離で前後1kmを落とすだけだと、途中で一度帰った日や、帰宅後に家の中で位置が揺れた日に自宅まで線が残る。最初と最後の点から直線で1km以内も落とし、抜けた所は線を切る（null）（2026-12-23）
+  const P=p=>({la:p[0],lo:p[1]}),A=P(pts[0]),Z=P(pts[pts.length-1]),out=[];let gap=false,n=0;
+  pts.forEach((p,i)=>{if(c[i]>=km&&c[i]<=tot-km&&dist(A,P(p))>=km&&dist(Z,P(p))>=km){if(gap&&out.length)out.push(null);gap=false;out.push(p);n++}else gap=true});
+  return n>=2?out:[]}
 // 地図（国土地理院の淡色地図）にルートとスポットを描く
 async function routeMap(pts,spots,W,H,o={}){const all=[...pts.filter(Boolean).map(p=>[p[0],p[1]]),...spots.filter(x=>x.la!=null).map(x=>[x.la,x.lo])];if(!all.length)return null;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#e9e7e1';g.fillRect(0,0,W,H);
@@ -3349,11 +3370,12 @@ async function saveImage(blob,name){
     catch(e){console.warn('PhotoSave',e);if(ios&&e&&e.code==='DENIED')toast('写真への保存が許可されていません。設定アプリの「ペタカー!」→「写真」で許可できます')}}
   if(isNative())return saveFiles([[blob,name]],''); // 写真に保存できないとき（許可なし・古いアプリ）：共有メニューから「画像を保存」
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('画像を保存しました')}
+const shCancel=e=>!!e&&(e.name==='AbortError'||/cancel/i.test(String(e.message||''))); // 共有をやめただけ（2026-12-23）
 async function shareImageFile(blob,name,text){const t=text+'\n'+SHARE_URL;
   try{if(isNative()){const FS=Capacitor.registerPlugin('Filesystem'),SHR=Capacitor.registerPlugin('Share'),w=await FS.writeFile({path:name,data:await b64Of(blob),directory:'CACHE'});await SHR.share({title:'ペタカー!',text:t,files:[w.uri]});return}
     const f=new File([blob],name,{type:blob.type||'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});return}
     try{await navigator.clipboard.writeText(t)}catch(e){}await saveImage(blob,name);toast('画像を保存して、紹介文をコピーしました。SNSに貼り付けてください')}
-  catch(e){if(e&&e.name==='AbortError')return;console.warn(e);toast('共有できませんでした')}}
+  catch(e){if(shCancel(e))return;console.warn(e);toast('共有できませんでした')}}
 const DLI='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>';
 const SHI='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 // できた画像を見せて「画像を保存」「シェアする」。紹介文は下に出して、そのまま直せる
@@ -3376,7 +3398,7 @@ function tripShareText(t){const d=t.d,km=t.km>=1?(t.km<10?t.km.toFixed(1):Math.r
   return [head,...body,'#ペタカー!',SHARE_STORE].join('\n')}
 function profileShareText(){const s=myStats(),r=rpgOf(s),car=carLabel(me);
   return [`ペタカー!で「Lv.${r.L} ${r.cls}」になりました🚗✨`,car&&car!=='未設定'&&car!=='その他 未設定'?`相棒は ${car}。`:'',
-    `🤝 ${met().length}人のクルマ好きと${log.length}回スタンプ交換`,`📍 ${spotSet().size}か所をめぐって、リワードは${gotList(s).length}個`,kmSum()>=1?`🚗 これまでの移動 ${kmFmt(kmSum())}km`:'',
+    `🤝 ${met().length}人のクルマ好きと${log.length}回スタンプ交換`,`📍 ${spotNum()}か所をめぐって、リワードは${gotList(s).length}個`,kmSum()>=1?`🚗 これまでの移動 ${kmFmt(kmSum())}km`:'',
     '会ったときだけ交換できる、クルマのスタンプアプリです','#ペタカー!',SHARE_STORE].filter(Boolean).join('\n')}
 // コレクション・プロフィールに出す相手のクラス（リワードを公開している人だけ）
 function clsMini(id,big){const ps=PST[id];if(!ps||ps.showRewards===false||ps.hidden)return '';const r=rpgOf(ps);if(r.L<=1&&r.cls==='ビギナー')return '';
@@ -3389,10 +3411,10 @@ async function saveFiles(files,text){files=files.filter(f=>f&&f[0]);if(!files.le
       for(const [b,n] of files){const b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});uris.push((await FS.writeFile({path:n,data:b64,directory:'CACHE'})).uri)}
       await SHR.share({title:'ペタカー!',text:text||'',files:uris});return}
     const fl=files.map(([b,n])=>new File([b],n,{type:b.type||'application/octet-stream'}));
-    if(navigator.canShare&&navigator.canShare({files:fl})){await navigator.share({files:fl,text:text||''});return}
+    if(navigator.canShare&&navigator.canShare({files:fl})){try{await navigator.share({files:fl,text:text||''});return}catch(e){if(shCancel(e))return;console.warn('share',e)}} // 断られたら下のダウンロードへ（2026-12-23）
     for(const [b,n] of files){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);await new Promise(r=>setTimeout(r,350))}
     toast(files.length>1?`${files.length}個のファイルを保存しました`:'保存しました');
-  }catch(e){if(e&&e.name==='AbortError')return;console.warn(e);toast('保存できませんでした')}}
+  }catch(e){if(shCancel(e))return;console.warn(e);toast('保存できませんでした')}}
 
 /* --- セット：4〜12個で揃う、名前の付いたリスト。揃えるとEXP+100（SETXP）とバッジ --- */
 const SETXP=100;
@@ -3470,7 +3492,7 @@ async function bookPages(){try{await document.fonts.ready}catch(e){}
         let nm=x?x.n.replace(/^道の駅\s*/,''):'スポット';g.font='700 22px "Zen Kaku Gothic New",sans-serif';while(nm.length>1&&g.measureText(nm).width>cw-20)nm=nm.slice(0,-1);
         T(nm,cx,cy+R+30,22);T(fmtD(it.ph.d),cx,cy+R+56,19,'500','center','#7a8592','"JetBrains Mono",monospace')}}
     if(!part.length)T('まだスタンプがありません',W/2,600,34,'700','center','#7a8592');
-    T('ペタカー! — 会ったときだけ交換できるスタンプ',W/2,H-40,22,'500','center','#7a8592');pages.push(cv)}
+    T('ペタカー! — 会ったときだけ交換できるスタンプ',W/2,H-40,22,'500','center','#7a8592');const bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));cv.width=cv.height=0;if(!bl)throw new Error('toBlob');pages.push(bl)} // 全ページ分を持ったまま変換すると枚数の多い人で失敗する（2026-12-23）
   return pages}
 async function backupData(){const imgs={},add=r=>{if(!r||imgs[r])return;const s=IMG(r);if(s&&/^data:image\//.test(s))imgs[r]=s};
   add(me.img);(me.garage||[]).forEach(c=>add(c.img));log.forEach(l=>{add(l.im);const p=person(l.pid);if(p){add(p.img);(p.vers||[]).forEach(v=>add(v.img))}});
@@ -3520,7 +3542,7 @@ function openExport(){const ph=pholog.length;
    <button class="btn sub press" style="margin-top:12px" data-close>閉じる</button>`);
   bindClose(openSettings);$('#exXfer').onclick=openTransfer;
   $('#exBook').onclick=async()=>{const o=$('#exOut');o.innerHTML='<p class="note" style="text-align:center;margin-top:10px">共有画像を作成しています…</p>';
-    try{const P=await bookPages(),bl=await Promise.all(P.map(c=>new Promise(ok=>c.toBlob(ok,'image/png'))));
+    try{const bl=await bookPages();if(!o.isConnected)return;
       o.innerHTML=`<div class="bookprev">${bl.map(b=>`<img src="${URL.createObjectURL(b)}" alt="スタンプ帳">`).join('')}</div><button class="btn press" id="exBookSave" style="margin-top:10px">${bl.length>1?`${bl.length}枚まとめて保存`:'保存する'}</button>`;
       $('#exBookSave').onclick=async()=>{if(isNative()){for(let i=0;i<bl.length;i++)await saveImage(bl[i],`petacar-stampbook-${today()}-${i+1}.png`);return}saveFiles(bl.map((b,i)=>[b,`petacar-stampbook-${today()}-${i+1}.png`]),'ペタカー! のスタンプ帳')}}
     catch(e){console.warn(e);o.innerHTML='<p class="gerr">画像を作成できませんでした。一度閉じてから、もう一度お試しください。</p>'}};
@@ -3621,10 +3643,10 @@ function wxRest(w){const d=w.daily;if(!w.hourly||!w.hourly.time||!d)return d;con
   if(d.weather_code){const c0=wxDay(h,t0,hr,hr<18?18:24,hr),c1=wxDay(h,d.time&&d.time[1],6,18,0);o.weather_code=[c0??d.weather_code[0],c1??d.weather_code[1],...d.weather_code.slice(2)]}
   return o}
 // その日の代表の天気：時間帯 [h0,h1) の1時間ごとの天気から。確率の低い雨記号は数えず、いちばん多いもの（同数なら雲の多い方）
-function wxDay(h,day,h0,h1,w0){if(!day||!h.weather_code)return null;const P=h.precipitation_probability||[],dry=[],wet=[];
+function wxDay(h,day,h0,h1,w0){if(!day||!h.weather_code)return null;const P=h.precipitation_probability||[],noP=!P.some(v=>v!=null),dry=[],wet=[]; // noP＝確率のない予報（ノルウェー気象局）は記号をそのまま使う（2026-12-23）
   h.time.forEach((t,i)=>{if(t.slice(0,10)!==day)return;const H=+t.slice(11,13),c=h.weather_code[i],p=P[i];if(c==null)return;
-    if(c>=51&&H>=w0&&p!=null&&p>=50)wet.push(c); // 雨・雪は1日のどこか（今日はいまから）で確率50%以上なら
-    if(H<h0||H>=h1)return;if(c>=51){if(p==null||(p>=30&&p<50))dry.push(3)}else dry.push(c)});
+    if(c>=51&&H>=w0&&(noP||p!=null&&p>=50))wet.push(c); // 雨・雪は1日のどこか（今日はいまから）で確率50%以上なら
+    if(H<h0||H>=h1)return;if(c>=51){if(!noP&&(p==null||(p>=30&&p<50)))dry.push(3)}else dry.push(c)});
   if(wet.length>=2)return Math.max(...wet);if(!dry.length)return wet.length?wet[0]:null;
   const n={};dry.forEach(c=>{const k=c===0?0:c<=2?1:c===3?3:c;n[k]=(n[k]||0)+1});let best=null;for(const k in n)if(best==null||n[k]>n[best]||(n[k]===n[best]&&+k>+best))best=k;
   return best==1?(dry.filter(c=>c===2).length>dry.filter(c=>c===1).length?2:1):+best}
@@ -3739,7 +3761,7 @@ function homeTiles(){const n=wantSet().size,L=COURSES();
 /* ツアーをGoogleマップで回る：行っていない所だけ（切替で全部）を近い順に並べ、10か所ずつ道順にする（2026-11-17） */
 const CRS_SEQ=/^(henro|saigoku|bando|chichibu|tokaido)$/; // 札所・宿場の番号順に回るツアー
 /* ツアーの道順と区切り（2026-11-17） */
-const tIsle=x=>{const a=x.la,o=x.lo;if(o>141.5&&a<28)return '小笠原';if(a<24.7&&o<124.5)return '八重山';if(a<25&&o<125.6)return '宮古';if(a<27.95&&o<129)return '沖縄';if(a>=27&&a<28.6&&o<130.4)return '奄美';if(a>=30&&a<=30.9&&o>=130.2&&o<=131.2)return '屋久島・種子島';if(a>=37.75&&a<=38.35&&o>=138.15&&o<=138.6)return '佐渡';if(a>=35.95&&a<=36.4&&o>=132.95&&o<=133.45)return '隠岐';if(a>=34.05&&a<=34.75&&o>=129.1&&o<=129.55)return '対馬';if(a>=33.7&&a<=33.86&&o>=129.62&&o<=129.82)return '壱岐';if(a>=32.5&&a<=33.3&&o>=128.5&&o<=129.15)return '五島';if(a>=45&&a<=45.55&&o>=140.9&&o<=141.35)return '利尻・礼文';if(a>=41.65||(a>=41.38&&o<=140.5))return '北海道';return ''};
+const tIsle=x=>{const a=x.la,o=x.lo;if(o>141.5&&a<28)return '小笠原';if(a<24.7&&o<124.5)return '八重山';if(a<25&&o<125.6)return '宮古';if((a<26.95&&o<129)||(a<27.2&&o<128.3))return '沖縄';if(a>=27.6&&a<27.95&&o<129.1)return '徳之島';if(a>=39.1&&a<=39.25&&o>=139.45&&o<=139.65)return '飛島';if(a>=33&&a<=33.25&&o>=139.65&&o<=139.95)return '八丈島';if(a>=27&&a<28.6&&o<130.4)return '奄美';if(a>=30&&a<=30.9&&o>=130.2&&o<=131.2)return '屋久島・種子島';if(a>=37.75&&a<=38.35&&o>=138.15&&o<=138.6)return '佐渡';if(a>=35.95&&a<=36.4&&o>=132.95&&o<=133.45)return '隠岐';if(a>=34.05&&a<=34.75&&o>=129.1&&o<=129.55)return '対馬';if(a>=33.7&&a<=33.86&&o>=129.62&&o<=129.82)return '壱岐';if(a>=32.5&&a<=33.3&&o>=128.5&&o<=129.15)return '五島';if(a>=45&&a<=45.55&&o>=140.9&&o<=141.35)return '利尻・礼文';if(a>=41.65||(a>=41.38&&o<=140.5))return '北海道';return ''};
 function twoOpt(R,fix){const n=R.length;let imp=true,it=0;while(imp&&it++<60){imp=false;for(let i=fix?0:-1;i<n-2;i++)for(let j=i+2;j<n;j++){const a=R[i],b=R[i+1],c=R[j],d=R[j+1];const bf=(a?dist(a,b):0)+(d?dist(c,d):0),af=(a?dist(a,c):0)+(d?dist(b,d):0);if(af<bf-1e-6){R.splice(i+1,j-i,...R.slice(i+1,j+1).reverse());imp=true}}}return R}
 function tourOrder(P,from){if(P.length<2)return P.slice();const G={};P.forEach(x=>{const k=tIsle(x);(G[k]=G[k]||[]).push(x)});
   let gs=Object.entries(G).map(([k,L])=>({k,L,c:{la:L.reduce((s,x)=>s+x.la,0)/L.length,lo:L.reduce((s,x)=>s+x.lo,0)/L.length}}));
@@ -3769,7 +3791,7 @@ function openCourse(k,back){const c=COURSES().find(c=>c.k===k);if(!c)return;cons
 /* ===== ドライブプラン：行きたいリストから選んで、近い順に回るナビを Googleマップで開く ===== */
 const PLAN_MAX=10; // Googleマップの経由地は目的地を含めて10か所まで
 // 近い順（いまいる場所から、いちばん近い所→そこから近い所…）に並べる
-function planOrder(L,from){const left=L.slice(),out=[];let cur=from||left[0];if(!from)out.push(left.shift());
+function planOrder(L,from){if(!L.length)return [];const left=L.slice(),out=[];let cur=from||left[0];if(!from)out.push(left.shift());
   while(left.length){let bi=0,bd=1e9;left.forEach((x,i)=>{const d=dist(cur,x);if(d<bd){bd=d;bi=i}});cur=left.splice(bi,1)[0];out.push(cur)}return out}
 const planUrl=L=>{const ll=x=>x.la+','+x.lo,dst=L[L.length-1],w=L.slice(0,-1);return `https://www.google.com/maps/dir/?api=1&destination=${ll(dst)}${w.length?'&waypoints='+encodeURIComponent(w.map(ll).join('|')):''}&travelmode=driving`};
 let planSel=null;
@@ -3788,7 +3810,7 @@ function openPlan(back){const W=[...wantSet()].map(SP).filter(x=>x&&x.id&&x.la!=
    <div class="row" style="margin-top:12px"><button class="btn sub press" data-close>閉じる</button></div>`);
   bindClose(back);
   $$('#sh [data-pid]').forEach(c=>c.onchange=()=>{const id=c.dataset.pid;if(c.checked){if(planSel.size>=PLAN_MAX){c.checked=false;toast(`一度に回れるのは${PLAN_MAX}か所までです`);return}planSel.add(id)}else planSel.delete(id);
-    const sc=$('#sh .sheet,#sh')&&($('#sh .sheet')||$('#sh')).scrollTop;closeSheet();openPlan(back);setTimeout(()=>{const e=$('#sh .sheet')||$('#sh');if(e&&sc)e.scrollTop=sc},30)})}
+    const sc=($('#sh>div')||{}).scrollTop;closeSheet();openPlan(back);const e=$('#sh>div');if(e&&sc)e.scrollTop=sc})}
 /* スポット画面のツアーボタン：その日のおすすめツアーの写真を背景に（2026-11-17） */
 function tourHero(){const L=COURSES(),P=L.filter(c=>c.img&&SPOT_IMG[c.img]),d=today();let h=0;for(let i=0;i<d.length;i++)h=(h*31+d.charCodeAt(i))>>>0;
   const c=P.length?P[h%P.length]:null,img=c?`${wmImg(SPOT_IMG[c.img],900)}`:'';
@@ -3828,9 +3850,9 @@ function spHead(x,id,vs){const c=CAT[x.cat],on=vs.length>0,chips=`<span class="c
   return img?`${head}<figure class="spimg mid" id="spImg">${img}${cred}</figure>`:head}
 // 代表写真の撮影者とライセンス（Commons から読む。読めなければ「Wikimedia Commons」だけ）。写真が読めなければ枠ごと消す
 const spCredCache={};
-function spImgCredit(id){const f=SPOT_IMG[id],fig=$('#spImg');if(!f||!fig)return;const im=fig.querySelector('img');
+function spImgCredit(id){const f=SPOT_IMG[id],fig=$('#spImg');if(!f||!fig)return;const im=fig.querySelector('img'),cr=$('#spCred');
   im.onerror=()=>{if(fig.classList.contains('hero')){im.remove();fig.classList.add('noimg','on');const c=$('#spCred');if(c)c.remove()}else fig.remove()};im.onload=()=>fig.classList.add('on');if(im.complete&&im.naturalWidth)fig.classList.add('on');
-  const put=c=>{const el=$('#spCred');if(el&&c)el.innerHTML=`写真：${esc(c.a||'不明')} · ${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener nofollow">${esc(c.l)}</a>`:esc(c.l)} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener nofollow">Wikimedia Commons</a>`};
+  const put=c=>{const el=cr;if(el&&c)el.innerHTML=`写真：${esc(c.a||'不明')} · ${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener nofollow">${esc(c.l)}</a>`:esc(c.l)} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}" target="_blank" rel="noopener nofollow">Wikimedia Commons</a>`};
   if(spCredCache[f])return put(spCredCache[f]);
   fetch('https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=extmetadata&format=json&origin=*&titles='+encodeURIComponent('File:'+f)).then(r=>r.json()).then(j=>{
     const pg=Object.values(j.query.pages)[0],m=(pg.imageinfo&&pg.imageinfo[0].extmetadata)||{},tx=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent.trim().replace(/\s+/g,' ').slice(0,60)};
@@ -3910,7 +3932,7 @@ function openSpot(id,back){
   $$('#sh [data-near]').forEach(b=>b.onclick=()=>{closeSheet();setTimeout(()=>openSpot(b.dataset.near,()=>openSpot(id,back)),260)});
   const cp=$('#spCopy');if(cp)cp.onclick=()=>{const t=x.n+' '+(x.ad||x.pref);try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),()=>toast(t))}catch(e){toast(t)}};
   if(x.gone){const g=$('#spIn');if(g){g.disabled=true;g.textContent='閉園しました'}}
-  const b=$('#spIn');if(b&&!done)b.onclick=()=>betaCheckin(x,b,()=>{const before=gotList(myStats()).map(q=>q.k);spotlog.push({id,d:today(),t:Date.now()});saveSpots();onSpotRecorded(id);sfx.chime();
+  const b=$('#spIn');if(b&&!done)b.onclick=()=>betaCheckin(x,b,()=>{if(spotlog.some(v=>v.id===id&&v.d===today())){closeSheet();render();toast(`${x.n} の印は、今日はもう押してあります`);setTimeout(()=>{if(!$('#sh'))openSpot(id,back)},300);return}const before=gotList(myStats()).map(q=>q.k);spotlog.push({id,d:today(),t:Date.now()});saveSpots();onSpotRecorded(id);sfx.chime();
     const nb=gotList(myStats()).filter(q=>!before.includes(q.k));closeSheet();render();toast(nb.length?`バッジ獲得：${nb.map(q=>q.t).join('・')}`:`${x.n} の印を押しました`);setTimeout(()=>{if(!$('#sh'))openSpot(id,back)},700)});
 }
 /* ===== 画面の動き（2026-11-17 試作） ===== */
@@ -3931,7 +3953,7 @@ function flyStamp(){if(calm())return;const to=document.querySelector('.tab[data-
 function flyBind(){const fb=$('#res [data-close][data-go=col]');if(!fb||!$('#res .peta'))return;const oc=fb.onclick;fb.onclick=e=>{if(Date.now()-sheetAt<500)return;flyStamp();oc&&oc(e)}}
 /* ===== マイスタンプの今日の天気（2026-11-17） ===== */
 const WXI=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
-function hwxPlace(pos){const R=/^(.{2,3}?[都道府県])?(?:[^市区町村\s]+?郡)?([^\s]+?[市区町村])/,L=[];for(const x of SPOTS){if(x.la==null||x.cat==='st')continue;const d=dist1(pos,x);if(d<30)L.push([d,x])}L.sort((a,b)=>a[0]-b[0]);if(!L.length)return '';
+function hwxPlace(pos){const R=/^(.{2,3}?[都道府県])?(?:(?:余市|高市|田村|[東西北]村山|[^市区町村\s]+?)郡(?!山市|[市町]))?(十日町市|四日市市|廿日市市|野々市市|東村山市|武蔵村山市|羽村市|大村市|大町[市町]|田村市|玉村町|余市町|[上下]市町|[^\s]+?[市区町村])/,L=[];for(const x of SPOTS){if(x.la==null||x.cat==='st')continue;const d=dist1(pos,x);if(d<30)L.push([d,x])}L.sort((a,b)=>a[0]-b[0]);if(!L.length)return '';
   for(const [d,x] of L.slice(0,12)){const m=String(x.ad||'').match(R);if(m)return m[2]}return String(L[0][1].pref||'').split('・')[0]}
 const WXT={
  /* --- 危険・注意 --- */
@@ -4085,7 +4107,7 @@ function openEvCal(ym,sel){const L=evList(),d=today();ym=ym||d.slice(0,7);const 
   const li=show.map(x=>{const c=EV_CAT[x.cat]||EV_CAT.race,past=x.to<d,live=x.from<=d&&x.to>=d;return `<div class="evli"${past?' style="opacity:.55"':''}><div class="dt">${evRange(x)}<small>${evWd(x.from)}${x.from!==x.to?'〜'+evWd(x.to):''}曜${live?'・開催中':''}</small></div><div class="bd"><b><span class="tag" style="background:${c[1]}">${c[0]}</span>${esc(x.name)}</b><div class="v">${esc(x.venue||'')}${x.note?'　'+esc(x.note):''}</div>
     <div class="acts">${sp(x.spot)?`<button class="press" data-evsp="${esc(x.spot)}">スポットを見る</button>`:''}${x.url&&/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">公式サイト</a>`:''}</div></div></div>`}).join('');
   const dlg=$('#sh [role=dialog]'),keep=dlg&&dlg.querySelector('.evgrid'); // 開いているときは閉じずに中身だけ切り替える（ピコピコしない）
-  (keep?(h=>{const sc=$('#sh .sheet')||$('#sh'),y=sc?sc.scrollTop:0;dlg.innerHTML='<div class="grab" aria-hidden="true"></div>'+h;if(sc)sc.scrollTop=y}):openSheet)(`<b style="font-size:20px;display:block;text-align:center">イベントカレンダー</b><p class="note" style="text-align:center;margin:2px 0 6px">レース・ラリー・モーターショーなど、全国の大きなイベントだけ</p>
+  (keep?(h=>{const sc=$('#sh>div'),y=sc?sc.scrollTop:0;dlg.innerHTML='<div class="grab" aria-hidden="true"></div>'+h;if(sc)sc.scrollTop=y}):openSheet)(`<b style="font-size:20px;display:block;text-align:center">イベントカレンダー</b><p class="note" style="text-align:center;margin:2px 0 6px">レース・ラリー・モーターショーなど、全国の大きなイベントだけ</p>
    <div class="evhd"><button class="press" id="evprev" aria-label="前の月"${ym<=minYm?' disabled':''}>‹</button><b>${Y}年${M}月</b><button class="press" id="evnext" aria-label="次の月"${ym>=maxYm?' disabled':''}>›</button></div>
    <div class="evgrid">${'日月火水木金土'.split('').map(w=>`<span class="w">${w}</span>`).join('')}${cells}</div>
    <div style="margin-top:12px">${sel?`<div class="note" style="margin-bottom:4px">${M}月${+sel.slice(8,10)}日のイベント　<button class="seclink press" id="evall">この月をすべて見る</button></div>`:''}${li||`<p class="note" style="text-align:center;padding:12px 0">${L.length?(sel?'この日のイベントはありません':'この月のイベントはありません'):'イベントの予定を読み込めませんでした。電波のよいところで開き直してください'}</p>`}</div>
@@ -4097,7 +4119,7 @@ function openEvCal(ym,sel){const L=evList(),d=today();ym=ym||d.slice(0,7);const 
 setTimeout(()=>evLoad(true),2500);try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)evLoad()})}catch(e){}
 // 公式からのお知らせ（審査なしで書き換えられる外部ファイル）
 const NTC_URL='https://seraphixjp.github.io/petacar-beta/notice/'+(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&/\/test\/|localhost|127\.0\.0\.1/.test(location.href)?'test':'app')+'.json';
-const NTC_SEED=[{"id":"2027-01-01-newyear","text":"新年あけましておめでとうございます。旧年中はペタカー!をご利用いただき、ありがとうございました。本年もどうぞよろしくお願いいたします。","date":"2027-01-01","from":"2027-01-01","to":"2027-01-03","lv":"info","pop":{"sub":"HAPPY NEW YEAR 2027","title":"新年あけましておめでとうございます","img":"https://seraphixjp.github.io/petacar-beta/notice/newyear2027.jpg","note":"今年もたくさんのスポットと出会いがありますように。安全運転で、よいドライブを！","btn":"今年もよろしく！","then":"2027-01-01-tas27"},"news":{"tag":"info","t":"新年あけましておめでとうございます"}},{"id":"2026-12-31-rank2026-result","text":"ペタカーランキング2026の結果を発表しました！「レベル総合」と「新人賞」の受賞者をランキング画面で見られます。","date":"2026-12-31","from":"2026-12-31","to":"2027-01-07","lv":"info","pop":{"sub":"PETACAR RANKING 2026","title":"ペタカーランキング2026 結果発表！","img":"https://seraphixjp.github.io/petacar-beta/notice/rank2026.jpg","lines":[["レベル総合","12月30日時点のレベルで1〜10位が決まりました"],["新人賞","11月1日以降に始めた人の中で、いちばんレベルが高い人"],["受賞したら","リワードタブに「ペタカーランキング」の段ができて、トロフィー・メダルが届きます"]],"note":"参加してくださったみなさん、ありがとうございました。","btn":"結果を見る","go":"rank","conf":true},"news":{"tag":"event","t":"ペタカーランキング2026 結果発表！","b":"ペタカーランキング2026の結果を発表しました。\n\n・レベル総合：12月30日時点のレベルで1〜10位が決まりました。1〜3位にトロフィー、4〜10位にメダルを贈ります。\n・新人賞：11月1日以降に始めた人の中で、いちばんレベルが高い人に贈ります。\n\n受賞した人は、リワードタブに「ペタカーランキング」の段ができて、トロフィー・メダルが届きます。参加してくださったみなさん、ありがとうございました。"}},{"id":"2027-01-01-tas27","text":"東京オートサロン2027（1月15日〜17日・幕張メッセ）でイベントチェックインができます。会場でチェックインすると、プラチナのリワード「東京オートサロン！」がもらえます。","date":"2027-01-01","from":"2027-01-01","to":"2027-01-17","lv":"info","pop":{"sub":"EVENT CHECK-IN","title":"東京オートサロン2027 開催！","img":"https://seraphixjp.github.io/petacar-beta/notice/tas2027.jpg","lines":[["日程","1月15日（金）〜17日（日）"],["会場","幕張メッセ（千葉市美浜区）"],["チェックイン","会場に着くと、自動でチェックインします"],["リワード","プラチナ「東京オートサロン！」がもらえます"]],"note":"入場券や入場できる時間は、東京オートサロンの公式サイトでご確認ください。","btn":"行ってみる！"},"news":{"tag":"event","t":"東京オートサロン2027でイベントチェックイン"}},{"id":"2026-11-29-rank2026","text":"ペタカーランキング2026開催！「レベル総合」と「新人賞」の2部門。12月15日に中間発表、12月30日までのレベルで集計し、12月31日に発表します。","date":"2026-11-29","from":"2026-11-29","to":"2026-12-30","lv":"info","pop":{"sub":"PETACAR RANKING 2026","title":"ペタカーランキング2026開催！","img":"https://seraphixjp.github.io/petacar-beta/notice/rank2026.jpg","lines":[["レベル総合","12月30日時点のレベルで1〜10位を表彰します。1〜3位にトロフィー、4〜10位にメダルを贈ります"],["新人賞","11月1日以降に始めた人の中で、いちばんレベルが高い人に贈ります"],["中間発表","12月15日"],["集計","12月30日まで"],["発表","12月31日"]],"note":"スポットを巡ったり、会った人とスタンプを交換したりするとレベルが上がります。","btn":"ランキングを見る","go":"rank","conf":true},"news":{"tag":"event","t":"ペタカーランキング2026開催！","b":"ペタカーランキング2026を開催します。\n\n・レベル総合：12月30日時点のレベルで1〜10位を表彰します。1〜3位にトロフィー、4〜10位にメダルを贈ります。\n・新人賞：11月1日以降に始めた人の中で、いちばんレベルが高い人に贈ります。\n\n12月15日に中間発表、12月30日までのレベルで集計し、12月31日に結果を発表します。スポットを巡ったり、会った人とスタンプを交換したりするとレベルが上がります。"}}],EV_SEED=[{"id":"jaf-2026-11-20-99d531","name":"全日本ラリー 最終戦 MONTRE 2026","from":"2026-11-20","to":"2026-11-22","cat":"rally","venue":"群馬県","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"sf26-r11","name":"スーパーフォーミュラ 最終戦（第11・12戦）","from":"2026-11-20","to":"2026-11-22","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://superformula.net/"},{"id":"gr86-26-7","name":"GR86/BRZ Cup 第7戦（最終戦）","from":"2026-11-21","to":"2026-11-22","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://gr86brz.motorgames.jp/"},{"id":"nismo26","name":"NISMO Festival at Fuji Speedway 2026","from":"2026-12-06","to":"2026-12-06","cat":"fan","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ"},{"id":"hrcs26","name":"ヨコハマ ホットロッド カスタムショー2026","from":"2026-12-06","to":"2026-12-06","cat":"show","venue":"パシフィコ横浜"},{"id":"sfm26","name":"SUBARU FAN MEETING 2026（チケット制）","from":"2026-12-06","to":"2026-12-06","cat":"fan","venue":"SUBARU 群馬製作所 本工場（群馬県太田市）"},{"id":"hrsf26","name":"Honda Racing Season Finale 2026","from":"2026-12-12","to":"2026-12-13","cat":"fan","venue":"六本木ヒルズアリーナ（東京）"},{"id":"tas27","name":"東京オートサロン2027","from":"2027-01-15","to":"2027-01-17","cat":"show","venue":"幕張メッセ（千葉）","url":"https://autosalon.jp/2027/","note":"15日はビジネスデイ（14時から一般特別公開）"},{"id":"jccs27","name":"ジャパンキャンピングカーショー2027","from":"2027-02-05","to":"2027-02-08","cat":"show","venue":"幕張メッセ（千葉）"},{"id":"tgrrc27-1","name":"TGRラリーチャレンジ in いわて雫石","from":"2027-02-06","to":"2027-02-07","cat":"rally","venue":"岩手県雫石町"},{"id":"oam27","name":"大阪オートメッセ2027","from":"2027-02-12","to":"2027-02-14","cat":"show","venue":"インテックス大阪","url":"https://www.automesse.jp/"},{"id":"jrc27-1","name":"全日本ラリー 第1戦 RALLY三河湾","from":"2027-03-05","to":"2027-03-07","cat":"rally","venue":"愛知県蒲郡市","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"sf27-1","name":"スーパーフォーミュラ 開幕戦","from":"2027-03-12","to":"2027-03-14","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://superformula.net/"},{"id":"nncf27","name":"名古屋ノスタルジックカーフェスティバル2027 THE 徳川 RUN","from":"2027-03-13","to":"2027-03-14","cat":"show","venue":"名古屋市"},{"id":"tgrrc27-2","name":"TGRラリーチャレンジ in 沖縄","from":"2027-03-13","to":"2027-03-14","cat":"rally","venue":"沖縄県"},{"id":"st27-1","name":"スーパー耐久 第1戦","from":"2027-03-27","to":"2027-03-28","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://supertaikyu.com/","note":"暫定"},{"id":"jrc27-2","name":"全日本ラリー 第2戦 佐賀ラリー","from":"2027-04-02","to":"2027-04-04","cat":"rally","venue":"佐賀県","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"sgt27-1","name":"SUPER GT 第1戦","from":"2027-04-03","to":"2027-04-04","cat":"race","venue":"岡山国際サーキット","spot":"cir:32:岡山国際サーキット","url":"https://supergt.net/"},{"id":"f1jp27","name":"F1 日本グランプリ","from":"2027-04-09","to":"2027-04-11","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://www.suzukacircuit.jp/f1/"},{"id":"ac27","name":"AUTOMOBILE COUNCIL 2027","from":"2027-04-09","to":"2027-04-11","cat":"show","venue":"幕張メッセ（千葉）"},{"id":"sf27-2","name":"スーパーフォーミュラ 第2大会","from":"2027-04-16","to":"2027-04-18","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://superformula.net/"},{"id":"tgrrc27-3","name":"TGRラリーチャレンジ in 八ヶ岳 茅野","from":"2027-04-17","to":"2027-04-18","cat":"rally","venue":"長野県茅野市"},{"id":"jrc27-3","name":"全日本ラリー 第3戦 久万高原ラリー","from":"2027-04-30","to":"2027-05-02","cat":"rally","venue":"愛媛県久万高原町","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"sgt27-2","name":"SUPER GT 第2戦","from":"2027-05-03","to":"2027-05-04","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://supergt.net/"},{"id":"sf27-3","name":"スーパーフォーミュラ 第3大会","from":"2027-05-14","to":"2027-05-16","cat":"race","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://superformula.net/","note":"日程は予定"},{"id":"tgrrc27-4","name":"TGRラリーチャレンジ in 富士山すその","from":"2027-05-15","to":"2027-05-16","cat":"rally","venue":"静岡県裾野市"},{"id":"jrc27-4","name":"全日本ラリー 第4戦 YUHO Rally 飛鳥","from":"2027-05-28","to":"2027-05-30","cat":"rally","venue":"奈良県","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"d1-27-1","name":"D1グランプリ 第1・2戦","from":"2027-05-29","to":"2027-05-30","cat":"drift","venue":"Aichi Sky Expo（愛知）","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"rj27","name":"ラリージャパン2027（WRC）","from":"2027-06-03","to":"2027-06-06","cat":"rally","venue":"愛知県・岐阜県","url":"https://rally-japan.jp/"},{"id":"st27-24h","name":"スーパー耐久 第2戦 富士24時間レース","from":"2027-06-04","to":"2027-06-06","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://supertaikyu.com/","note":"暫定"},{"id":"tgrrc27-5","name":"TGRラリーチャレンジ in 神埼・吉野ケ里","from":"2027-06-12","to":"2027-06-13","cat":"rally","venue":"佐賀県"},{"id":"sgt27-3","name":"SUPER GT 第3戦（マレーシア）","from":"2027-06-18","to":"2027-06-19","cat":"race","venue":"セパン・サーキット（マレーシア）","url":"https://supergt.net/"},{"id":"sf27-4","name":"スーパーフォーミュラ 第4大会","from":"2027-06-25","to":"2027-06-27","cat":"race","venue":"スポーツランドSUGO","spot":"cir:3:スポーツランドSUGO","url":"https://superformula.net/","note":"日程は予定"},{"id":"d1-27-3","name":"D1グランプリ 第3・4戦","from":"2027-06-26","to":"2027-06-27","cat":"drift","venue":"筑波サーキット","spot":"cir:7:筑波サーキット","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"tgrrc27-6","name":"TGRラリーチャレンジ in 渋川 伊香保","from":"2027-06-26","to":"2027-06-27","cat":"rally","venue":"群馬県渋川市"},{"id":"jrc27-5","name":"全日本ラリー 第5戦 ARK ラリー・カムイ","from":"2027-07-02","to":"2027-07-04","cat":"rally","venue":"北海道","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"tgrrc27-7","name":"TGRラリーチャレンジ in 恐竜勝山","from":"2027-07-10","to":"2027-07-11","cat":"rally","venue":"福井県勝山市"},{"id":"sf27-5","name":"スーパーフォーミュラ 第5大会","from":"2027-07-16","to":"2027-07-18","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://superformula.net/"},{"id":"st27-3","name":"スーパー耐久 第3戦","from":"2027-07-24","to":"2027-07-25","cat":"race","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://supertaikyu.com/","note":"暫定"},{"id":"fe27tk","name":"フォーミュラE 東京E-Prix（第20・21戦）","from":"2027-07-24","to":"2027-07-25","cat":"race","venue":"東京ビッグサイト周辺の公道コース"},{"id":"sgt27-4","name":"SUPER GT 第4戦","from":"2027-07-31","to":"2027-08-01","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://supergt.net/"},{"id":"tgrrc27-8","name":"TGRラリーチャレンジ in 蘭越","from":"2027-07-31","to":"2027-08-01","cat":"rally","venue":"北海道蘭越町"},{"id":"st27-4","name":"スーパー耐久 第4戦","from":"2027-08-28","to":"2027-08-29","cat":"race","venue":"スポーツランドSUGO","spot":"cir:3:スポーツランドSUGO","url":"https://supertaikyu.com/","note":"暫定"},{"id":"s1000-27","name":"鈴鹿1000km（SUPER GT・GT300）","from":"2027-09-04","to":"2027-09-05","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://supergt.net/"},{"id":"jrc27-6","name":"全日本ラリー 第6戦 ラリー北海道","from":"2027-09-10","to":"2027-09-12","cat":"rally","venue":"北海道","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"sgt27-5","name":"SUPER GT 第5戦","from":"2027-09-18","to":"2027-09-19","cat":"race","venue":"スポーツランドSUGO","spot":"cir:3:スポーツランドSUGO","url":"https://supergt.net/"},{"id":"tgrrc27-9","name":"TGRラリーチャレンジ in 利府","from":"2027-09-18","to":"2027-09-19","cat":"rally","venue":"宮城県利府町"},{"id":"wec27","name":"WEC 富士6時間耐久レース","from":"2027-09-24","to":"2027-09-26","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://fujispeedway.jp/motorsports/2027-wec-rd8"},{"id":"d1-27-5","name":"D1グランプリ 第5・6戦","from":"2027-09-25","to":"2027-09-26","cat":"drift","venue":"エビスサーキット","spot":"cir:6:エビスサーキット","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"jrc27-7","name":"全日本ラリー 第7戦 MSCCラリー in 福島伊達","from":"2027-10-01","to":"2027-10-03","cat":"rally","venue":"福島県伊達市","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"st27-5","name":"スーパー耐久 第5戦","from":"2027-10-02","to":"2027-10-03","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://supertaikyu.com/","note":"暫定"},{"id":"tgrrc27-10","name":"TGRラリーチャレンジ in びわ湖高島","from":"2027-10-02","to":"2027-10-03","cat":"rally","venue":"滋賀県高島市"},{"id":"sf27-6","name":"スーパーフォーミュラ 第6大会","from":"2027-10-08","to":"2027-10-10","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://superformula.net/"},{"id":"sgt27-6","name":"SUPER GT 第6戦","from":"2027-10-16","to":"2027-10-17","cat":"race","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://supergt.net/"},{"id":"tgrrc27-11","name":"TGRラリーチャレンジ in 多摩","from":"2027-10-16","to":"2027-10-17","cat":"rally","venue":"東京都"},{"id":"jrc27-8","name":"全日本ラリー 第8戦 ラリーハイランドマスターズ","from":"2027-10-22","to":"2027-10-24","cat":"rally","venue":"岐阜県","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"d1-27-7","name":"D1グランプリ 第7・8戦","from":"2027-10-23","to":"2027-10-24","cat":"drift","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"jms27","name":"ジャパンモビリティショー2027","from":"2027-10-29","to":"2027-11-07","cat":"show","venue":"東京ビッグサイト","url":"https://www.japan-mobility-show.com/","note":"一般公開は10月29日から"},{"id":"st27-6","name":"スーパー耐久 第6戦","from":"2027-10-30","to":"2027-10-31","cat":"race","venue":"岡山国際サーキット","spot":"cir:32:岡山国際サーキット","url":"https://supertaikyu.com/","note":"暫定"},{"id":"tgrrc27-12","name":"TGRラリーチャレンジ in 高岡万葉","from":"2027-10-30","to":"2027-10-31","cat":"rally","venue":"富山県高岡市"},{"id":"sgt27-7","name":"SUPER GT 第7戦","from":"2027-11-06","to":"2027-11-07","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://supergt.net/"},{"id":"tgrrc27-13","name":"TGRラリーチャレンジ in 安芸高田","from":"2027-11-13","to":"2027-11-14","cat":"rally","venue":"広島県安芸高田市"},{"id":"jrc27-9","name":"全日本ラリー 最終戦 モントレー","from":"2027-11-19","to":"2027-11-21","cat":"rally","venue":"群馬県","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01","note":"日程は報道により1日ずれあり"},{"id":"sgt27-8","name":"SUPER GT 最終戦","from":"2027-11-20","to":"2027-11-21","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://supergt.net/"},{"id":"sf27-7","name":"スーパーフォーミュラ 最終大会","from":"2027-11-26","to":"2027-11-28","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://superformula.net/"},{"id":"d1-27-9","name":"D1グランプリ 最終戦","from":"2027-11-27","to":"2027-11-28","cat":"drift","venue":"会場未定","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"st27-7","name":"スーパー耐久 最終戦","from":"2027-12-04","to":"2027-12-05","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://supertaikyu.com/","note":"暫定"}]; // build_beta.py が notice/*.json の中身で置き換える（読み込めないときの予備）
+const NTC_SEED=[{"id":"2027-01-01-newyear","text":"新年あけましておめでとうございます。旧年中はペタカー!をご利用いただき、ありがとうございました。本年もどうぞよろしくお願いいたします。","date":"2027-01-01","from":"2027-01-01","to":"2027-01-03","lv":"info","pop":{"sub":"HAPPY NEW YEAR 2027","title":"新年あけましておめでとうございます","img":"https://seraphixjp.github.io/petacar-beta/notice/newyear2027.jpg","note":"今年もたくさんのスポットと出会いがありますように。安全運転で、よいドライブを！","btn":"今年もよろしく！","then":"2027-01-01-tas27"},"news":{"tag":"info","t":"新年あけましておめでとうございます"}},{"id":"2026-12-31-rank2026-result","text":"ペタカーランキング2026の結果を発表しました！「レベル総合」と「新人賞」の受賞者をランキング画面で見られます。","date":"2026-12-31","from":"2026-12-31","to":"2027-01-07","lv":"info","pop":{"sub":"PETACAR RANKING 2026","title":"ペタカーランキング2026 結果発表！","img":"https://seraphixjp.github.io/petacar-beta/notice/rank2026.jpg","lines":[["レベル総合","12月30日時点のレベルで1〜10位が決まりました"],["新人賞","11月1日以降に始めた人の中で、いちばんレベルが高い人"],["受賞したら","リワードタブに「ペタカーランキング」の段ができて、トロフィー・メダルが届きます"]],"note":"参加してくださったみなさん、ありがとうございました。","btn":"結果を見る","go":"rank","conf":true},"news":{"tag":"event","t":"ペタカーランキング2026 結果発表！","b":"ペタカーランキング2026の結果を発表しました。\n\n・レベル総合：12月30日時点のレベルで1〜10位が決まりました。1〜3位にトロフィー、4〜10位にメダルを贈ります。\n・新人賞：11月1日以降に始めた人の中で、いちばんレベルが高い人に贈ります。\n\n受賞した人は、リワードタブに「ペタカーランキング」の段ができて、トロフィー・メダルが届きます。参加してくださったみなさん、ありがとうございました。"}},{"id":"2027-01-01-tas27","text":"東京オートサロン2027（1月15日〜17日・幕張メッセ）でイベントチェックインができます。会場でチェックインすると、プラチナのリワード「東京オートサロン！」がもらえます。","date":"2027-01-01","from":"2027-01-01","to":"2027-01-17","lv":"info","pop":{"sub":"EVENT CHECK-IN","title":"東京オートサロン2027 開催！","img":"https://seraphixjp.github.io/petacar-beta/notice/tas2027.jpg","lines":[["日程","1月15日（金）〜17日（日）"],["会場","幕張メッセ（千葉市美浜区）"],["チェックイン","会場に着くと、自動でチェックインします"],["リワード","プラチナ「東京オートサロン！」がもらえます"]],"note":"入場券や入場できる時間は、東京オートサロンの公式サイトでご確認ください。","btn":"行ってみる！"},"news":{"tag":"event","t":"東京オートサロン2027でイベントチェックイン"}},{"id":"2026-12-16-rank2026-mid","text":"ペタカーランキング中間発表公開中！","date":"2026-12-16","from":"2026-12-16","to":"2026-12-30","lv":"info","pop":{"sub":"PETACAR RANKING 2026","title":"ペタカーランキング2026 中間発表！","img":"https://seraphixjp.github.io/petacar-beta/notice/rank2026.jpg","lines":[["中間発表","12月16日時点の順位を公開しています"],["集計","12月30日まで"],["結果発表","12月31日"]],"btn":"ランキングを見る","go":"rank","conf":true},"news":{"tag":"event","t":"ペタカーランキング中間発表公開中！"}},{"id":"2026-11-29-rank2026","text":"ペタカーランキング2026開催！「レベル総合」と「新人賞」の2部門。12月15日に中間発表、12月30日までのレベルで集計し、12月31日に発表します。","date":"2026-11-29","from":"2026-11-29","to":"2026-12-30","lv":"info","pop":{"sub":"PETACAR RANKING 2026","title":"ペタカーランキング2026開催！","img":"https://seraphixjp.github.io/petacar-beta/notice/rank2026.jpg","lines":[["レベル総合","12月30日時点のレベルで1〜10位を表彰します。1〜3位にトロフィー、4〜10位にメダルを贈ります"],["新人賞","11月1日以降に始めた人の中で、いちばんレベルが高い人に贈ります"],["中間発表","12月15日"],["集計","12月30日まで"],["発表","12月31日"]],"note":"スポットを巡ったり、会った人とスタンプを交換したりするとレベルが上がります。","btn":"ランキングを見る","go":"rank","conf":true},"news":{"tag":"event","t":"ペタカーランキング2026開催！","b":"ペタカーランキング2026を開催します。\n\n・レベル総合：12月30日時点のレベルで1〜10位を表彰します。1〜3位にトロフィー、4〜10位にメダルを贈ります。\n・新人賞：11月1日以降に始めた人の中で、いちばんレベルが高い人に贈ります。\n\n12月15日に中間発表、12月30日までのレベルで集計し、12月31日に結果を発表します。スポットを巡ったり、会った人とスタンプを交換したりするとレベルが上がります。"}}],EV_SEED=[{"id":"jaf-2026-11-20-99d531","name":"全日本ラリー 最終戦 MONTRE 2026","from":"2026-11-20","to":"2026-11-22","cat":"rally","venue":"群馬県","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"sf26-r11","name":"スーパーフォーミュラ 最終戦（第11・12戦）","from":"2026-11-20","to":"2026-11-22","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://superformula.net/"},{"id":"gr86-26-7","name":"GR86/BRZ Cup 第7戦（最終戦）","from":"2026-11-21","to":"2026-11-22","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://gr86brz.motorgames.jp/"},{"id":"hrcs26","name":"ヨコハマ ホットロッド カスタムショー2026","from":"2026-12-06","to":"2026-12-06","cat":"show","venue":"パシフィコ横浜"},{"id":"nismo26","name":"NISMO Festival at Fuji Speedway 2026","from":"2026-12-06","to":"2026-12-06","cat":"fan","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ"},{"id":"sfm26","name":"SUBARU FAN MEETING 2026（チケット制）","from":"2026-12-06","to":"2026-12-06","cat":"fan","venue":"SUBARU 群馬製作所 本工場（群馬県太田市）"},{"id":"hrsf26","name":"Honda Racing Season Finale 2026","from":"2026-12-12","to":"2026-12-13","cat":"fan","venue":"六本木ヒルズアリーナ（東京）"},{"id":"tas27","name":"東京オートサロン2027","from":"2027-01-15","to":"2027-01-17","cat":"show","venue":"幕張メッセ（千葉）","url":"https://autosalon.jp/2027/","note":"15日はビジネスデイ（14時から一般特別公開）"},{"id":"jccs27","name":"ジャパンキャンピングカーショー2027","from":"2027-02-05","to":"2027-02-08","cat":"show","venue":"幕張メッセ（千葉）"},{"id":"tgrrc27-1","name":"TGRラリーチャレンジ in いわて雫石","from":"2027-02-06","to":"2027-02-07","cat":"rally","venue":"岩手県雫石町"},{"id":"oam27","name":"大阪オートメッセ2027","from":"2027-02-12","to":"2027-02-14","cat":"show","venue":"インテックス大阪","url":"https://www.automesse.jp/"},{"id":"n2d27","name":"ノスタルジック2デイズ 2027","from":"2027-02-20","to":"2027-02-21","cat":"show","venue":"パシフィコ横浜","url":"https://www.welcome.city.yokohama.jp/eventinfo/ev_detail.php?bid=yw13567"},{"id":"jrc27-1","name":"全日本ラリー 第1戦 RALLY三河湾","from":"2027-03-05","to":"2027-03-07","cat":"rally","venue":"愛知県蒲郡市","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"sf27-1","name":"スーパーフォーミュラ 開幕戦","from":"2027-03-12","to":"2027-03-14","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://superformula.net/"},{"id":"nncf27","name":"名古屋ノスタルジックカーフェスティバル2027 THE 徳川 RUN","from":"2027-03-13","to":"2027-03-14","cat":"show","venue":"名古屋市"},{"id":"tgrrc27-2","name":"TGRラリーチャレンジ in 沖縄","from":"2027-03-13","to":"2027-03-14","cat":"rally","venue":"沖縄県"},{"id":"jaf-2027-03-20-5993d2","name":"全日本ダートトライアル 第1戦","from":"2027-03-20","to":"2027-03-21","cat":"race","venue":"いなべモータースポーツランド（三重）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"st27-1","name":"スーパー耐久 第1戦","from":"2027-03-27","to":"2027-03-28","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://supertaikyu.com/","note":"暫定"},{"id":"jrc27-2","name":"全日本ラリー 第2戦 佐賀ラリー","from":"2027-04-02","to":"2027-04-04","cat":"rally","venue":"佐賀県","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"sgt27-1","name":"SUPER GT 第1戦","from":"2027-04-03","to":"2027-04-04","cat":"race","venue":"岡山国際サーキット","spot":"cir:32:岡山国際サーキット","url":"https://supergt.net/"},{"id":"ac27","name":"AUTOMOBILE COUNCIL 2027","from":"2027-04-09","to":"2027-04-11","cat":"show","venue":"幕張メッセ（千葉）"},{"id":"f1jp27","name":"F1 日本グランプリ","from":"2027-04-09","to":"2027-04-11","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://www.suzukacircuit.jp/f1/"},{"id":"gr86-27-1","name":"GR86/BRZ Cup 第1大会","from":"2027-04-10","to":"2027-04-11","cat":"race","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://toyotagazooracing.com/jp/86brz/","note":"日程は予定"},{"id":"jaf-2027-04-10-32b30e","name":"全日本ダートトライアル 第2戦","from":"2027-04-10","to":"2027-04-11","cat":"race","venue":"テクニックステージタカタ（広島）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"sf27-2","name":"スーパーフォーミュラ 第2大会","from":"2027-04-16","to":"2027-04-18","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://superformula.net/"},{"id":"tgrrc27-3","name":"TGRラリーチャレンジ in 八ヶ岳 茅野","from":"2027-04-17","to":"2027-04-18","cat":"rally","venue":"長野県茅野市"},{"id":"fdj27-1","name":"FORMULA DRIFT JAPAN 第1戦","from":"2027-04-24","to":"2027-04-25","cat":"drift","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://formulad.jp/news/20261216/","note":"日程は変更の場合あり"},{"id":"jaf-2027-04-24-7176f4","name":"全日本ジムカーナ 第1戦","from":"2027-04-24","to":"2027-04-25","cat":"race","venue":"つくるまサーキット那須（栃木）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"jrc27-3","name":"全日本ラリー 第3戦 久万高原ラリー","from":"2027-04-30","to":"2027-05-02","cat":"rally","venue":"愛媛県久万高原町","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"sgt27-2","name":"SUPER GT 第2戦","from":"2027-05-03","to":"2027-05-04","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://supergt.net/"},{"id":"fdj27-2","name":"FORMULA DRIFT JAPAN 第2戦","from":"2027-05-08","to":"2027-05-09","cat":"drift","venue":"鈴鹿ツインサーキット（三重）","url":"https://formulad.jp/news/20261216/","note":"日程は変更の場合あり"},{"id":"sf27-3","name":"スーパーフォーミュラ 第3大会","from":"2027-05-14","to":"2027-05-16","cat":"race","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://superformula.net/","note":"日程は予定"},{"id":"gr86-27-2","name":"GR86/BRZ Cup 第2大会","from":"2027-05-15","to":"2027-05-16","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://toyotagazooracing.com/jp/86brz/","note":"日程は予定"},{"id":"jaf-2027-05-15-36b3e5","name":"全日本ジムカーナ 第2戦","from":"2027-05-15","to":"2027-05-16","cat":"race","venue":"スポーツランドTAMADA（広島）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"jaf-2027-05-15-3f678a","name":"全日本ダートトライアル 第3戦","from":"2027-05-15","to":"2027-05-16","cat":"race","venue":"丸和オートランド那須（栃木）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"tgrrc27-4","name":"TGRラリーチャレンジ in 富士山すその","from":"2027-05-15","to":"2027-05-16","cat":"rally","venue":"静岡県裾野市"},{"id":"jrc27-4","name":"全日本ラリー 第4戦 YUHO Rally 飛鳥","from":"2027-05-28","to":"2027-05-30","cat":"rally","venue":"奈良県","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"d1-27-1","name":"D1グランプリ 第1・2戦","from":"2027-05-29","to":"2027-05-30","cat":"drift","venue":"Aichi Sky Expo（愛知）","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"rj27","name":"ラリージャパン2027（WRC）","from":"2027-06-03","to":"2027-06-06","cat":"rally","venue":"愛知県・岐阜県","url":"https://rally-japan.jp/"},{"id":"st27-24h","name":"スーパー耐久 第2戦 富士24時間レース","from":"2027-06-04","to":"2027-06-06","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://supertaikyu.com/","note":"暫定"},{"id":"jaf-2027-06-05-9750e9","name":"全日本ジムカーナ 第3戦","from":"2027-06-05","to":"2027-06-06","cat":"race","venue":"スポーツランドSUGO 国際西コース","source":"jaf","spot":"cir:3:スポーツランドSUGO","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"gr86-27-3","name":"GR86/BRZ Cup 第3大会","from":"2027-06-12","to":"2027-06-13","cat":"race","venue":"岡山国際サーキット","spot":"cir:32:岡山国際サーキット","url":"https://toyotagazooracing.com/jp/86brz/","note":"日程は予定"},{"id":"jaf-2027-06-12-41fadf","name":"全日本ダートトライアル 第4戦","from":"2027-06-12","to":"2027-06-13","cat":"race","venue":"オートスポーツランドスナガワ（北海道）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"tgrrc27-5","name":"TGRラリーチャレンジ in 神埼・吉野ケ里","from":"2027-06-12","to":"2027-06-13","cat":"rally","venue":"佐賀県"},{"id":"sgt27-3","name":"SUPER GT 第3戦（マレーシア）","from":"2027-06-18","to":"2027-06-19","cat":"race","venue":"セパン・サーキット（マレーシア）","url":"https://supergt.net/"},{"id":"sf27-4","name":"スーパーフォーミュラ 第4大会","from":"2027-06-25","to":"2027-06-27","cat":"race","venue":"スポーツランドSUGO","spot":"cir:3:スポーツランドSUGO","url":"https://superformula.net/","note":"日程は予定"},{"id":"d1-27-3","name":"D1グランプリ 第3・4戦","from":"2027-06-26","to":"2027-06-27","cat":"drift","venue":"筑波サーキット","spot":"cir:7:筑波サーキット","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"jaf-2027-06-26-884521","name":"全日本ジムカーナ 第4戦","from":"2027-06-26","to":"2027-06-27","cat":"race","venue":"オートスポーツランドスナガワ（北海道）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"tgrrc27-6","name":"TGRラリーチャレンジ in 渋川 伊香保","from":"2027-06-26","to":"2027-06-27","cat":"rally","venue":"群馬県渋川市"},{"id":"jrc27-5","name":"全日本ラリー 第5戦 ARK ラリー・カムイ","from":"2027-07-02","to":"2027-07-04","cat":"rally","venue":"北海道","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"fdj27-3","name":"FORMULA DRIFT JAPAN 第3戦","from":"2027-07-03","to":"2027-07-04","cat":"drift","venue":"エビスサーキット 西コース（福島）","spot":"cir:6:エビスサーキット","url":"https://formulad.jp/news/20261216/","note":"日程は変更の場合あり"},{"id":"gr86-27-4","name":"GR86/BRZ Cup 第4大会","from":"2027-07-10","to":"2027-07-11","cat":"race","venue":"十勝スピードウェイ（北海道）","spot":"cir:0:十勝スピードウェイ","url":"https://toyotagazooracing.com/jp/86brz/","note":"日程は予定"},{"id":"tgrrc27-7","name":"TGRラリーチャレンジ in 恐竜勝山","from":"2027-07-10","to":"2027-07-11","cat":"rally","venue":"福井県勝山市"},{"id":"sf27-5","name":"スーパーフォーミュラ 第5大会","from":"2027-07-16","to":"2027-07-18","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://superformula.net/"},{"id":"jaf-2027-07-17-4beeaa","name":"全日本ダートトライアル 第5戦","from":"2027-07-17","to":"2027-07-18","cat":"race","venue":"サーキットパーク切谷内（青森）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"fe27tk","name":"フォーミュラE 東京E-Prix（第20・21戦）","from":"2027-07-24","to":"2027-07-25","cat":"race","venue":"東京ビッグサイト周辺の公道コース"},{"id":"jaf-2027-07-24-a1b742","name":"全日本ジムカーナ 第5戦","from":"2027-07-24","to":"2027-07-25","cat":"race","venue":"奥伊吹モーターパーク（滋賀）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"st27-3","name":"スーパー耐久 第3戦","from":"2027-07-24","to":"2027-07-25","cat":"race","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://supertaikyu.com/","note":"暫定"},{"id":"sgt27-4","name":"SUPER GT 第4戦","from":"2027-07-31","to":"2027-08-01","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://supergt.net/"},{"id":"tgrrc27-8","name":"TGRラリーチャレンジ in 蘭越","from":"2027-07-31","to":"2027-08-01","cat":"rally","venue":"北海道蘭越町"},{"id":"fdj27-4","name":"FORMULA DRIFT JAPAN 第4戦","from":"2027-08-07","to":"2027-08-08","cat":"drift","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://formulad.jp/news/20261216/","note":"日程は変更の場合あり"},{"id":"jaf-2027-08-07-49d546","name":"全日本ダートトライアル 第6戦","from":"2027-08-07","to":"2027-08-08","cat":"race","venue":"三好グラベルパーク（徳島）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"jaf-2027-08-21-a69dab","name":"全日本ジムカーナ 第6戦","from":"2027-08-21","to":"2027-08-22","cat":"race","venue":"鈴鹿サーキット 南コース","source":"jaf","spot":"cir:23:鈴鹿サーキット","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"st27-4","name":"スーパー耐久 第4戦","from":"2027-08-28","to":"2027-08-29","cat":"race","venue":"スポーツランドSUGO","spot":"cir:3:スポーツランドSUGO","url":"https://supertaikyu.com/","note":"暫定"},{"id":"s1000-27","name":"鈴鹿1000km（SUPER GT・GT300）","from":"2027-09-04","to":"2027-09-05","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://supergt.net/"},{"id":"jrc27-6","name":"全日本ラリー 第6戦 ラリー北海道","from":"2027-09-10","to":"2027-09-12","cat":"rally","venue":"北海道","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"fdj27-5","name":"FORMULA DRIFT JAPAN 第5戦","from":"2027-09-11","to":"2027-09-12","cat":"drift","venue":"グランスノー奥伊吹（滋賀）","url":"https://formulad.jp/news/20261216/","note":"日程は変更の場合あり"},{"id":"gr86-27-5","name":"GR86/BRZ Cup 第5大会","from":"2027-09-11","to":"2027-09-12","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://toyotagazooracing.com/jp/86brz/","note":"日程は予定"},{"id":"jaf-2027-09-11-230ee1","name":"全日本ジムカーナ 第7戦","from":"2027-09-11","to":"2027-09-12","cat":"race","venue":"ハイランドパークみかわ（愛媛）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"jaf-2027-09-18-dd7be0","name":"全日本ダートトライアル 第7戦","from":"2027-09-18","to":"2027-09-19","cat":"race","venue":"いなべモータースポーツランド（三重）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"sgt27-5","name":"SUPER GT 第5戦","from":"2027-09-18","to":"2027-09-19","cat":"race","venue":"スポーツランドSUGO","spot":"cir:3:スポーツランドSUGO","url":"https://supergt.net/"},{"id":"tgrrc27-9","name":"TGRラリーチャレンジ in 利府","from":"2027-09-18","to":"2027-09-19","cat":"rally","venue":"宮城県利府町"},{"id":"wec27","name":"WEC 富士6時間耐久レース","from":"2027-09-24","to":"2027-09-26","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://fujispeedway.jp/motorsports/2027-wec-rd8"},{"id":"d1-27-5","name":"D1グランプリ 第5・6戦","from":"2027-09-25","to":"2027-09-26","cat":"drift","venue":"エビスサーキット","spot":"cir:6:エビスサーキット","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"jrc27-7","name":"全日本ラリー 第7戦 MSCCラリー in 福島伊達","from":"2027-10-01","to":"2027-10-03","cat":"rally","venue":"福島県伊達市","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"st27-5","name":"スーパー耐久 第5戦","from":"2027-10-02","to":"2027-10-03","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://supertaikyu.com/","note":"暫定"},{"id":"tgrrc27-10","name":"TGRラリーチャレンジ in びわ湖高島","from":"2027-10-02","to":"2027-10-03","cat":"rally","venue":"滋賀県高島市"},{"id":"sf27-6","name":"スーパーフォーミュラ 第6大会","from":"2027-10-08","to":"2027-10-10","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://superformula.net/"},{"id":"jaf-2027-10-09-2820bb","name":"全日本ダートトライアル 第8戦","from":"2027-10-09","to":"2027-10-10","cat":"race","venue":"テクニックステージタカタ（広島）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"jaf-2027-10-09-8ff8f5","name":"全日本ジムカーナ 第8戦","from":"2027-10-09","to":"2027-10-10","cat":"race","venue":"名阪スポーツランド Cコース（奈良）","source":"jaf","url":"https://motorsports.jaf.or.jp/calendar"},{"id":"sgt27-6","name":"SUPER GT 第6戦","from":"2027-10-16","to":"2027-10-17","cat":"race","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://supergt.net/"},{"id":"tgrrc27-11","name":"TGRラリーチャレンジ in 多摩","from":"2027-10-16","to":"2027-10-17","cat":"rally","venue":"東京都"},{"id":"jrc27-8","name":"全日本ラリー 第8戦 ラリーハイランドマスターズ","from":"2027-10-22","to":"2027-10-24","cat":"rally","venue":"岐阜県","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01"},{"id":"d1-27-7","name":"D1グランプリ 第7・8戦","from":"2027-10-23","to":"2027-10-24","cat":"drift","venue":"オートポリス","spot":"cir:43:オートポリス","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"fdj27-6","name":"FORMULA DRIFT JAPAN 第6戦","from":"2027-10-23","to":"2027-10-24","cat":"drift","venue":"岡山国際サーキット","spot":"cir:32:岡山国際サーキット","url":"https://formulad.jp/news/20261216/","note":"日程は変更の場合あり"},{"id":"gr86-27-6","name":"GR86/BRZ Cup 第6大会","from":"2027-10-23","to":"2027-10-24","cat":"race","venue":"スポーツランドSUGO","spot":"cir:3:スポーツランドSUGO","url":"https://toyotagazooracing.com/jp/86brz/","note":"日程は予定"},{"id":"jms27","name":"ジャパンモビリティショー2027","from":"2027-10-29","to":"2027-11-07","cat":"show","venue":"東京ビッグサイト","url":"https://www.japan-mobility-show.com/","note":"一般公開は10月29日から"},{"id":"st27-6","name":"スーパー耐久 第6戦","from":"2027-10-30","to":"2027-10-31","cat":"race","venue":"岡山国際サーキット","spot":"cir:32:岡山国際サーキット","url":"https://supertaikyu.com/","note":"暫定"},{"id":"tgrrc27-12","name":"TGRラリーチャレンジ in 高岡万葉","from":"2027-10-30","to":"2027-10-31","cat":"rally","venue":"富山県高岡市"},{"id":"sgt27-7","name":"SUPER GT 第7戦","from":"2027-11-06","to":"2027-11-07","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://supergt.net/"},{"id":"tgrrc27-13","name":"TGRラリーチャレンジ in 安芸高田","from":"2027-11-13","to":"2027-11-14","cat":"rally","venue":"広島県安芸高田市"},{"id":"jrc27-9","name":"全日本ラリー 最終戦 モントレー","from":"2027-11-19","to":"2027-11-21","cat":"rally","venue":"群馬県","url":"https://motorsports.jaf.or.jp/regulations/announcement/notice/2026/20260924_01","note":"日程は報道により1日ずれあり"},{"id":"sgt27-8","name":"SUPER GT 最終戦","from":"2027-11-20","to":"2027-11-21","cat":"race","venue":"モビリティリゾートもてぎ","spot":"cir:8:モビリティリゾートもてぎ","url":"https://supergt.net/"},{"id":"sf27-7","name":"スーパーフォーミュラ 最終大会","from":"2027-11-26","to":"2027-11-28","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://superformula.net/"},{"id":"d1-27-9","name":"D1グランプリ 最終戦","from":"2027-11-27","to":"2027-11-28","cat":"drift","venue":"会場未定","url":"https://d1gp.co.jp/26878/","note":"暫定"},{"id":"gr86-27-7","name":"GR86/BRZ Cup 第7大会","from":"2027-11-27","to":"2027-11-28","cat":"race","venue":"鈴鹿サーキット","spot":"cir:23:鈴鹿サーキット","url":"https://toyotagazooracing.com/jp/86brz/","note":"日程は予定"},{"id":"st27-7","name":"スーパー耐久 最終戦","from":"2027-12-04","to":"2027-12-05","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://supertaikyu.com/","note":"暫定"},{"id":"gr86-27-sp","name":"GR86/BRZ Cup 特別戦","from":"2027-12-18","to":"2027-12-18","cat":"race","venue":"富士スピードウェイ","spot":"cir:21:富士スピードウェイ","url":"https://toyotagazooracing.com/jp/86brz/","note":"日程は予定"}]; // build_beta.py が notice/*.json の中身で置き換える（読み込めないときの予備）
 const ntcLS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 try{if((/\/test\//.test(location.pathname)||!window.__cloud)&&new URLSearchParams(location.search).get('popreset')==='1'){localStorage.removeItem('ntcpop1');localStorage.removeItem('ntcoff1')}}catch(e){} // テストURL・試作だけ：?popreset=1 でポップアップをもう一度出す
 let ntcAt=0,ntcTimer=0,ntcI=0,ntcDone=0;
@@ -4234,7 +4256,7 @@ function awRefresh(){$$('[data-aw]').forEach(el=>{const uid=el.dataset.aw,m=el.d
       sh.querySelectorAll('[data-awl]').forEach(b=>b.onclick=e=>{e.stopPropagation();toast(b.dataset.awl)});return ''})()
     :m==='sec'?`<div class="sec">ペタカーランキングの受賞</div><div class="group awshelf">${items}</div>`:items;
   el.querySelectorAll('[data-awl]').forEach(b=>b.onclick=e=>{e.stopPropagation();toast(b.dataset.awl)})})})}
-setTimeout(awLoad,2500);
+setTimeout(awLoad,2500);let awAt=Date.now();const awAgain=()=>{if(Date.now()-awAt<18e5)return;awAt=Date.now();awLoad()}; // 裏に置いたまま発表日を迎えた人にも出す（2026-12-23）
 const rkConf=()=>`<div class="rkconf" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37+7)%100}%;background:${['#f2c94c','#fff1b8','#e8551c','#ffffff','#c9a227','#7ec8ff'][i%6]};animation-duration:${4+(i%5)*.8}s;animation-delay:${-(((i*7)%28)/28*(4+(i%5)*.8)).toFixed(2)}s"></i>`).join('')}</div>`;
 function openRank(){if($('#rkv'))return;const el=document.createElement('div');el.id='rkv';el.className='rkv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','ペタカーランキング');
   el.innerHTML=`<div class="rkin"><div class="rktop"><button class="rkx press" id="rkx" aria-label="閉じる">×</button><div><p class="npsub" id="rksub">PETACAR RANKING</p><h2 id="rkh">ペタカーランキング</h2></div></div><div id="rkb"><p class="rkmsg">読み込んでいます…</p></div></div>`;
@@ -4248,19 +4270,21 @@ function rkDraw(){const j=window.__rk,b=$('#rkb');if(!j||!b)return;const yr=Stri
   const myE=Math.round(expOf(myStats())),myL=lvOf(myE),last=L[L.length-1];
   const pod=(r,i)=>r?`<div class="rkpc p${i}"><div class="rkt">${rk_trophy(i,i===1?64:52)}</div>${stamp(P(r),{size:i===1?56:46,fr:false})}<div class="rkinfo"><b>${esc(r.n)}</b><span>Lv.${+r.lv}</span></div><div class="rkstep">${i}</div></div>`:'<div></div>';
   const row=(r,i,ic)=>`<div class="rkrow">${ic}${stamp(P(r),{size:36,fr:false})}<div class="t"><b>${esc(r.n)}</b><span>${car(r)}</span></div><div class="rklv">Lv.${+r.lv}<small>${(+r.xp||0).toLocaleString()} EXP</small></div></div>`;
-  let h=`<p class="rkat"><b class="rkstage">${esc(j.stage||'途中経過')}</b> ${md(j.at)} ${esc(hm)}時点の順位${j.next?`<br>次の発表：${md(j.next)}（${esc(j.nextLabel||'中間発表')}）`:''}${md(j.announce)&&j.next!==j.announce?` ・ 結果発表：${md(j.announce)}`:''}</p>
+  const fin=/結果/.test(j.stage||''); // 結果発表のあとは「次の発表」「いまの1位」「10位まであと」を出さない（2026-12-23）
+  let h=`<p class="rkat"><b class="rkstage">${esc(j.stage||'途中経過')}</b> ${md(j.at)} ${esc(hm)}時点の順位${j.next&&!fin?`<br>次の発表：${md(j.next)}（${esc(j.nextLabel||'中間発表')}）`:''}${!fin&&md(j.announce)&&j.next!==j.announce?` ・ 結果発表：${md(j.announce)}`:''}</p>
    <div class="rktabs" role="tablist"><button class="press${rkTab==='lv'?' on':''}" data-rkt="lv" role="tab" aria-selected="${rkTab==='lv'}">レベル総合</button><button class="press${rkTab==='nw'?' on':''}" data-rkt="nw" role="tab" aria-selected="${rkTab==='nw'}">新人賞</button></div>`;
   if(rkTab==='lv'){h+=`<div class="rkpod img">${pod(L[1],2)}${pod(L[0],1)}${pod(L[2],3)}${rkConf()}</div>
      <div class="rklist">${L.slice(3).map((r,i)=>row(r,i,`<span class="rkic">${rk_ribbon(i+4,34)}</span>`)).join('')}</div>
-     <div class="rklist rkme"><div class="rkrow"><span class="rkic rkyou">あなた</span><div class="t"><b>${esc(me.name||'あなた')}</b><span>${RK_STAFF.includes(window.__cloud&&__cloud.uid)?'運営のため対象外です':last&&myE<last.xp?`10位まで あと ${(last.xp-myE).toLocaleString()} EXP`:'10位圏内のレベルです'}</span></div><div class="rklv">Lv.${myL}<small>${myE.toLocaleString()} EXP</small></div></div></div>`}
-  else{const w=N[0];h+=w?`<div class="rknw"><span class="rkic">${rk_rookie(76)}</span>${stamp(P(w),{size:56,fr:false})}<div class="t"><span>いまの1位</span><b>${esc(w.n)}</b><span>Lv.${+w.lv} ・ ${car(w)}</span></div></div>
+     <div class="rklist rkme"><div class="rkrow"><span class="rkic rkyou">あなた</span><div class="t"><b>${esc(me.name||'あなた')}</b><span>${RK_STAFF.includes(window.__cloud&&__cloud.uid)?'運営のため対象外です':fin?'現在のレベル':last&&myE<last.xp?`10位まで あと ${(last.xp-myE).toLocaleString()} EXP`:'10位圏内のレベルです'}</span></div><div class="rklv">Lv.${myL}<small>${myE.toLocaleString()} EXP</small></div></div></div>`}
+  else{const w=N[0];h+=w?`<div class="rknw"><span class="rkic">${rk_rookie(76)}</span>${stamp(P(w),{size:56,fr:false})}<div class="t"><span>${fin?'新人賞':'いまの1位'}</span><b>${esc(w.n)}</b><span>Lv.${+w.lv} ・ ${car(w)}</span></div></div>
      <div class="rklist">${N.map((r,i)=>row(r,i,`<span class="rkic rknum">${i+1}</span>`)).join('')}</div>`:'<p class="rkmsg">まだ候補がいません</p>';
     h+=`<p class="npnote">対象：${md(j.rookieFrom)||'11月1日'}以降に始めた人</p>`}
   h+=`<p class="npnote">・同じレベルのときはEXPの多い順です。順位は発表日にだけ更新します（12月15日に中間発表、12月31日に結果発表）。<br>・位置の偽装などの不正が見つかった場合は対象外になります。</p>`;
   b.innerHTML=h;
   $$('[data-rkt]').forEach(t=>t.onclick=()=>{rkTab=t.dataset.rkt;rkDraw()});
-  if(!window.__rkRe){window.__rkRe=1;setTimeout(()=>{window.__rkRe=0;if($('#rkv'))rkDraw()},1800)}} // スタンプの画像が届いたら描き直す
-try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntcLoad()})}catch(e){}
+  if(!window.__rkRe){const sig=()=>[...L,...N].map(r=>IMG(r.img)?1:0).join(''),s0=sig();let n=0;if(!s0.includes('0'))return;window.__rkRe=1;
+    const tk=()=>{if(!$('#rkv')){window.__rkRe=0;return}if(sig()!==s0){window.__rkRe=0;rkDraw();return}if(++n<12)setTimeout(tk,1800);else window.__rkRe=0};setTimeout(tk,1800)}} // スタンプの画像が新しく届いたときだけ描き直す（1.8秒ごとに描き直し続けて紙吹雪が最初に戻っていた・2026-12-23）
+try{document.addEventListener('visibilitychange',()=>{if(!document.hidden){ntcLoad();awAgain()}})}catch(e){}
 setTimeout(()=>ntcLoad(true),1500);
 const mqDue=(el,last,min)=>{if(Date.now()-last<min)return false;const m=el&&el.querySelector('.mq');return !m||!m.dataset.until||Date.now()>=+m.dataset.until};
 function hwxMq(sp){const m=sp&&sp.querySelector('.mq');if(!m||!m.animate)return;/* 「視差効果を減らす」がオンでも流す（流さないと続きが読めない・2026-11-29） */setTimeout(()=>{if(!m.isConnected||m.dataset.loop)return;if(m.scrollWidth-sp.clientWidth<=2)return;
@@ -4358,7 +4382,7 @@ function homeWx(ask){const el=$('#hwx');if(!el)return;
     clearInterval(hwxTimer);hwxMq($('#hwxtip span'));if(tips.length>1&&!calm()){let i=0;let last=Date.now();hwxTimer=setInterval(()=>{const t=$('#hwxtip span');if(!t){clearInterval(hwxTimer);return}if(!mqDue(t,last,15000))return;last=Date.now();i=(i+1)%tips.length;t.classList.remove('in');void t.offsetWidth;t.innerHTML='<i class="mq"></i>';t.firstChild.textContent=tips[i];t.classList.add('in');hwxMq(t)},1000)}};
   const kh='h'+k,wp=wxWarn(pos).catch(()=>null);if(WX[kh]&&Date.now()-WX[kh].at<18e5&&WX[kh].d===today()){put(WX[kh].w);wp.then(v=>{if(v&&v.length&&WX[kh])put(WX[kh].w)});return}
   if(!el.innerHTML)el.innerHTML='<small class="hwxn">天気を読み込んでいます…</small>';
-  wxFetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.la}&longitude=${pos.lo}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max&timezone=Asia%2FTokyo&&hourly=weather_code,precipitation_probability,precipitation&forecast_days=3`).then(w=>{if(!w.daily)throw 0;WX[kh]={w,at:Date.now(),d:today()};return wp.then(()=>put(w))}).catch(()=>{if(WX[kh]&&WX[kh].d===today())return put(WX[kh].w);const e=$('#hwx');if(e)e.innerHTML='<small class="hwxn">天気を読み込めませんでした（時間をおいて開き直してください）</small>'})}
+  const Q=homeWx.q=homeWx.q||{};(Q[kh]||(Q[kh]=wxFetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.la}&longitude=${pos.lo}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max&timezone=Asia%2FTokyo&&hourly=weather_code,precipitation_probability,precipitation&forecast_days=3`).then(w=>{delete Q[kh];if(!w.daily)throw 0;WX[kh]={w,at:Date.now(),d:today()};return w},e=>{delete Q[kh];throw e}))).then(w=>wp.then(()=>put(w))).catch(()=>{if(WX[kh]&&WX[kh].d===today())return put(WX[kh].w);const e=$('#hwx');if(e)e.innerHTML='<small class="hwxn">天気を読み込めませんでした（時間をおいて開き直してください）</small>'})}
 function fitHito(el){if(!el||!el.isConnected)return;el.dataset.fit=1;el.style.fontSize='';const cs=getComputedStyle(el),base=parseFloat(cs.fontSize)||14,pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
   const sw=el.scrollWidth-pad,cw=el.clientWidth-pad;if(!(cw>0)||sw<=cw+1)return;el.style.fontSize=Math.max(10,Math.floor(base*cw/sw*2)/2)+'px'}
 const fitHitoAll=()=>document.querySelectorAll('.hito,.hitop').forEach(fitHito);
@@ -4709,14 +4733,14 @@ function provText(){const p=(C.providers&&C.providers())||[];const n=p.map(x=>x=
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="guide"><div class="t"><b>コミュニティガイドライン</b><span>安全に交換するためのルール</span></div><span class="val">›</span></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="contact"><div class="t"><b>お問い合わせ・不具合の報告</b></div><span class="val">›</span></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" data-doc="credits"><div class="t"><b>データと素材の出典</b></div><span class="val">›</span></button>
-     <div class="srow"><div class="t"><b>バージョン</b></div><span class="val" style="font-family:var(--mono)">Web版・12/10更新</span></div></div>
+     <div class="srow"><div class="t"><b>バージョン</b></div><span class="val" style="font-family:var(--mono)">Web版・12/23更新</span></div></div>
    <div class="sec">アカウント</div>
    <div class="set"><div class="srow"><div class="t"><b>ログイン方法</b><span>${provText()}</span></div></div>${linkRows()}
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" id="logout"><div class="t"><b>ログアウト</b></div></button>
      <button class="srow press" style="width:100%;border:0;background:none;cursor:pointer;text-align:left" id="delAcc"><div class="t"><b class="danger">アカウントを削除</b><span>スタンプ・交換の記録・写真をすべて消します</span></div><span class="val">›</span></button></div>
    <button class="btn sub press" style="margin-top:16px" data-close>閉じる</button>`);
   bindClose(()=>render());
-  $$('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;settings[k]=!settings[k];if(k==='autoIn'){saveSet();openSettings();return}if(k==='sound'&&settings.sound)sfx.peta(false,.02);b.setAttribute('aria-checked',settings[k]);saveSet();if(k==='showOpen'){openNear=[];presence(true)}
+  $$('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;settings[k]=!settings[k];if(k==='autoIn'){saveSet();const y=($('#sh>div')||{}).scrollTop;openSettings();const e=$('#sh>div');if(e&&y)e.scrollTop=y;return}if(k==='sound'&&settings.sound)sfx.peta(false,.02);b.setAttribute('aria-checked',settings[k]);saveSet();if(k==='showOpen'){openNear=[];presence(true)}
     if(k==='eventOnly'&&settings[k]&&!inEvent()&&nearOn()){nearUntil=0;incoming=null}});
   $$('[data-segset]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=g.dataset.segset,v=b.dataset.v;settings[k]=k==='modeMin'?+v:v;saveSet();if(k==='theme')applyTheme();
     g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
@@ -4761,8 +4785,8 @@ function openBg(){
   bindClose();prev();
   $$('[data-bg]').forEach(b=>b.onclick=()=>{bg={kind:'preset',id:b.dataset.bg};$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#bgctl').hidden=true;prev()});
   $('#bgfile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('#ferr').hidden=true;
-    loadPhotoFit(f,1440,380000).then(({src})=>{bg={kind:'photo',src,y:50,dim:.35};$('#bgy').value=50;$('#bgd').value=35;$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',false));$('#bgctl').hidden=false;prev()})
-      .catch(()=>{const er=$('#ferr');er.hidden=false;er.textContent='この写真は読み込めませんでした。スクリーンショットかJPEGの写真で試してください。'})};
+    loadPhotoFit(f,1440,380000).then(({src})=>{if(!$('#bgctl'))return;bg={kind:'photo',src,y:50,dim:.35};$('#bgy').value=50;$('#bgd').value=35;$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',false));$('#bgctl').hidden=false;prev()})
+      .catch(()=>{const er=$('#ferr');if(!er)return;er.hidden=false;er.textContent='この写真は読み込めませんでした。スクリーンショットかJPEGの写真で試してください。'})};
   $('#bgy').oninput=e=>{bg.y=+e.target.value;prev()};
   $('#bgd').oninput=e=>{bg.dim=+e.target.value/100;prev()};
   $('#bgok').onclick=()=>{me={...me,bg,sample:false};save();closeSheet();render();toast('背景を変えました')};
@@ -4794,7 +4818,7 @@ function openCrop(){
    <input type="range" id="zoom" min="1" max="4" step="0.01" value="1" style="width:100%;margin:10px 0" aria-label="拡大">
    <div class="note" style="text-align:center">フチの色（イベント中は限定のフチに変わります）</div>
    <div class="rings" id="rings">${RINGS.map(c=>`<button style="background:${c}" data-c="${c}" aria-pressed="${c===st.ring}" aria-label="フチの色"></button>`).join('')}</div>
-   <div class="row"><label class="f">表示名<input type="text" id="nm" value="${esc(me.name)}"></label><label class="f">都道府県<select id="pref">${PREFS.map(x=>`<option ${x===me.pref?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="row"><label class="f">表示名<input type="text" id="nm" maxlength="24" value="${esc(me.name)}"></label><label class="f">都道府県<select id="pref">${PREFS.map(x=>`<option ${x===me.pref?'selected':''}>${x}</option>`).join('')}</select></label></div>
    <label class="f" style="margin-top:8px">車種を検索<input type="search" id="carq" placeholder="例）AE86、トレノ、エボ" autocomplete="off"></label><div class="carhits" id="carhits"></div>
    <div class="row" style="margin-top:8px"><label class="f">メーカー<select id="mkr">${MAKERS.map(x=>`<option ${x===me.maker?'selected':''}>${x}</option>`).join('')}</select></label><label class="f">車種<select id="car"></select></label></div>
    <label class="f" id="carOtherW" style="margin-top:8px" hidden>車種を入力<input type="text" id="carOther" maxlength="24" placeholder="例）ロータス エリーゼ"></label>
@@ -4818,13 +4842,13 @@ function openCrop(){
     img.style.width=st.w*s+'px';img.style.height=st.h*s+'px';img.style.transform=`translate(calc(-50% + ${st.x}px),calc(-50% + ${st.y}px))`};
   const fail=m=>{const e=$('#ferr');if(e){e.hidden=false;e.textContent=m}};
   const load=f=>{if(!f)return;$('#ferr').hidden=true;
-    loadPhoto(f,1600).then(({src,w,h})=>{st={...st,src,w,h,z:1,x:0,y:0};img.src=src;$('#pickHint').hidden=true;$('#zoom').value=1;draw()})
+    loadPhoto(f,1600).then(({src,w,h})=>{if(!$('#zoom'))return;st={...st,src,w,h,z:1,x:0,y:0};img.src=src;$('#pickHint').hidden=true;$('#zoom').value=1;draw()})
       .catch(()=>fail('この写真は読み込めませんでした。iPhoneのHEIC形式などで起きることがあります。スクリーンショットを撮ってから選ぶか、JPEGの写真で試してください。'))};
   $('#file').onchange=e=>load(e.target.files[0]);
   crop.ondragover=e=>e.preventDefault();crop.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
   $('#zoom').oninput=e=>{st.z=+e.target.value;draw()};
   let drag=null;
-  crop.onpointerdown=e=>{drag={x:e.clientX-st.x,y:e.clientY-st.y};crop.setPointerCapture(e.pointerId)};
+  crop.onpointerdown=e=>{if(!st.src)return;drag={x:e.clientX-st.x,y:e.clientY-st.y};crop.setPointerCapture(e.pointerId)};
   crop.onpointermove=e=>{if(!drag)return;st.x=e.clientX-drag.x;st.y=e.clientY-drag.y;draw()};
   crop.onpointerup=crop.onpointercancel=()=>drag=null;
   $('#rings').onclick=e=>{const c=e.target.dataset.c;if(!c)return;st.ring=c;$$('#rings button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))};
@@ -4859,7 +4883,7 @@ let tt=null;function toast(m){$('#toast').innerHTML=`<div class="toast">${esc(m)
 /* ===== ベータ版：本物の交換（Firebase） ===== */
 const C=window.__cloud;
 let liveMap={},exMine={},cur=null,incomingEx=null,myPos=null,motionOK=null;
-const ASK_MS=120000,WINDOW_MS=5000; // 振るタイミングのずれは5秒まで（2026-10-08 鈴木さん。位置の確認が必須になったので緩めても遠くとは交換できない）
+const ASK_MS=120000,WINDOW_MS=5000,LATE_MS=60000; // 振るタイミングのずれは5秒まで（2026-10-08 鈴木さん。位置の確認が必須になったので緩めても遠くとは交換できない）
 const cellOf=p=>p?[Math.round(p.la*20)/20,Math.round(p.lo*20)/20]:null; // 約5kmのマス目。細かい位置は共有しない
 const nearCell=(a,b)=>!!a&&!!b&&Math.abs(a[0]-b[0])<=0.1&&Math.abs(a[1]-b[1])<=0.1; // どちらかの位置がわからないときは「近く」にしない（2026-10-08 遠くの人から申し込めた不具合）
 const getPos=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);
@@ -4894,7 +4918,7 @@ const wipes=new Map(); // exId -> 位置を外した side
 const flushWipes=()=>{for(const [id,b] of wipes)C.ex.setSide(id,b).catch(()=>{});wipes.clear()};
 addEventListener('pagehide',()=>{if(nearOn()||liveBody)C.live.clear();flushWipes()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushWipes()});
-C.onPeople(()=>{addDemo();me.official=C.isOfficial(C.uid);if(nearOn())fillNearby();fillOpen();if(!$('#sh'))render()});me.official=C.isOfficial(C.uid);
+C.onPeople(()=>{addDemo();me.official=C.isOfficial(C.uid);if(nearOn())fillNearby();fillOpen();if(!$('#sh'))bgRender()});me.official=C.isOfficial(C.uid);
 
 function request(id,accepted,exArg){
   if(id==='demo')return request_demo(id,false); // デモの相手：サーバーを使わずに交換の流れだけ見せる
@@ -4902,7 +4926,7 @@ function request(id,accepted,exArg){
   C.need([id],true); // 交換の直前に相手の今のスタンプ（今日の車）を読み直す
   if(!accepted&&incoming===id){accepted=true;exArg=incomingEx}
   if(accepted){incoming=null;incomingEx=null}
-  let exId=accepted?exArg:null,round=1,sides={},state=accepted?'accepted':'asked',finished=false,gone=false,unSide=()=>{},motionOff=()=>{},askT=null,sent=-1;
+  let exId=accepted?exArg:null,round=1,sides={},state=accepted?'accepted':'asked',finished=false,gone=false,unSide=()=>{},motionOff=()=>{},askT=null,sent=-1,skew=null;
   openSheet(`<div class="result">${stamp(p,{size:96})}<b style="font-size:18px">${esc(p.name)} さん（${esc(p.car)}）</b></div>
    <ul class="checks"><li class="${accepted?'ok':''}" id="c1"><span class="m">${accepted?'✓':'1'}</span>お互いが交換を押す<small>${accepted?'承認しました':'申し込んでいます…'}</small></li>
    <li id="c2"><span class="m">2</span>2人で同時にスマホを振る<small></small></li>
@@ -4918,12 +4942,15 @@ function request(id,accepted,exArg){
     bindClose(quit);$('#again').onclick=()=>{round++;ask()}};
   const judge=()=>{if(finished||gone)return;const a=sides[C.uid],b=sides[id];if(!a||!b||a.r!==round||b.r!==round||sent!==round)return;
     const dt=Math.abs(a.t-b.t),dm=a.la!=null&&b.la!=null?dist(a,b)*1000:null,lim=dm==null?0:Math.max(150,(a.acc||0)+(b.acc||0));
-    if(dt>WINDOW_MS){fail('c2',`ずれ ${(dt/1000).toFixed(1)}秒`,`2人のタイミングが${(dt/1000).toFixed(1)}秒ずれていました（5秒以内で成立）。「せーの」で同時に振ってください。`);return}
+    if(dt>WINDOW_MS){const k=a.t-b.t,same=skew!=null&&Math.abs(skew-k)<3000;skew=k; // 同じくらいのずれが続くのは、どちらかのスマホの時計が合っていないとき（2026-12-23）
+      fail('c2',`ずれ ${(dt/1000).toFixed(1)}秒`,`2人のタイミングが${(dt/1000).toFixed(1)}秒ずれていました（5秒以内で成立）。`+(same?'同じくらいのずれが続いています。2人とも、スマホの設定で「日付と時刻」が自動設定になっているかを確かめてください。':'「せーの」で同時に振ってください。'));return}
     setCheck('c2',true,`ずれ ${(dt/1000).toFixed(1)}秒`);
-    if(dm==null){getPos();fail('c3','確認できず',`${a.la==null?'あなた':p.name+'さん'}の位置情報が確認できなかったため、交換できませんでした。位置情報をオンにして、もう一度振ってください。`);return} // 位置なしでは成立させない
+    if(dm==null){getPos();fail('c3','確認できず',`${a.la==null?'あなた':esc(p.name)+'さん'}の位置情報が確認できなかったため、交換できませんでした。位置情報をオンにして、もう一度振ってください。`);return} // 位置なしでは成立させない
     if(dm>lim){fail('c3',`約${Math.round(dm)}m`,`2人の位置が約${Math.round(dm)}m離れていました。その場で会っている人とだけ交換できます。`);return}
-    finished=true;stop();C.ex.update(exId,{state:'done'}).catch(()=>{});
-    const res=grant(p); // 記録は画面を閉じても残るよう、演出より先に付ける
+    finish()};
+  // 成立。相手が先に成立させた知らせ（done）を受けたときも、ここに来る
+  const finish=()=>{finished=true;stop();C.ex.update(exId,{state:'done'}).catch(()=>{});
+    const q=person(id),res=grant(q&&!q.ghost?q:p); // 記録は画面を閉じても残るよう、演出より先に付ける。相手の情報は、開いた後に読み直した新しい方を使う（前の車のまま記録していた・2026-12-23）
     setTimeout(()=>{setCheck('c3',true,'近く');setTimeout(()=>{if($('#res')){$('#res').innerHTML=res;bindClose();flyBind()}render()},450)},400)};
   const fire=how=>{if(finished||gone||!exId)return;const mine=sides[C.uid];if(mine&&mine.r===round)return;
     const g=v=>Math.round(v*2000)/2000; // 約50mのマス目に丸めて渡す（判定には十分）
@@ -4940,6 +4967,8 @@ function request(id,accepted,exArg){
     addEventListener('devicemotion',h);motionOff=()=>removeEventListener('devicemotion',h);getPos()};
   const self={peer:id,id:null,onEx:x=>{if(gone)return;
     if(x.state==='accepted'&&state==='asked'){state='accepted';setCheck('c1',true,'承認されました');ask()}
+    // 相手の端末で成立していたら、こちらも成立にする。通信が遅れて届くと、相手の位置が先に消えていて「確認できませんでした」になり、片方だけ交換した状態になっていた（2026-12-23）
+    else if(x.state==='done'&&!finished&&sent>0){setCheck('c2',true,'');finish()}
     else if((x.state==='declined'||x.state==='cancel')&&!finished){stop();closeSheet();toast(x.state==='declined'?`${p.name}さんは今は交換できないようです`:`${p.name}さんが交換をやめました`)}},
     // 相手からの同時の申し込みに乗りかえる（自分の申し込みは取り消す）
     adopt:xid=>{if(gone||state!=='asked'||!exId||xid===exId)return;const old=exId;clearTimeout(askT);unSide();unSide=()=>{};
@@ -4953,7 +4982,7 @@ function request(id,accepted,exArg){
     if(gone){C.ex.update(nid,{state:'cancel'}).catch(()=>{});return} // 作っている間に閉じた
     exId=nid;self.id=nid;watch();const s=$('#c1 small');if(s)s.textContent='相手の承認待ち';
     askT=setTimeout(()=>{if(gone||state!=='asked')return;stop();C.ex.update(nid,{state:'cancel'}).catch(()=>{});closeSheet();toast(`${p.name}さんの応答がなかったので、申し込みを取り消しました`)},ASK_MS);
-    const x=exMine[nid];if(x)self.onEx(x)}).catch(()=>{if(gone)return;stop();closeSheet();toast('申し込めませんでした。もう一度お試しください')});
+    onExMap(exMine)}).catch(()=>{if(gone)return;stop();closeSheet();toast('申し込めませんでした。もう一度お試しください')});
 }
 function bindExBeta(){
   $$('[data-o]').forEach(b=>b.onclick=()=>request(b.dataset.o,false));
@@ -4981,53 +5010,76 @@ function bindExBeta(){
 /* ===== みんなで交換（Firebase）=====
    部屋 party/{id}：host・members・state（open→go→done/cancel）・r（何回目の合図か）。ホストの live に pt＝部屋ID を出して近くの人に知らせる
    各自が party/{id}/side/{uid} に振った時刻と位置を書き、自分と相手の組ごとに 1対1と同じ規則で判定（相手の側でも同じ結果になる） */
-let liveBody=null,curParty=null;
+let liveBody=null,curParty=null;const exBusy=()=>!!(cur||curParty); // 交換の途中か（2026-12-23）
 function openParty(asHost,info){
+  if(!asHost&&!info){render();toast('この「みんなで交換」は終わりました');return} // 2026-12-20 別のシートを開いている間に部屋が消えると、古い「参加する」ボタンが残る
   if(info&&info.id==='demo')return openParty_demo(asHost,info);
   if(!nearOn()){toast('先に「交換をはじめる」を押してください');return}
   if(curParty)return;
-  let pid=asHost?null:info.id,doc=null,myR=0,judged=0,sides={},gone=false,unDoc=()=>{},unSide=()=>{},off=()=>{},jT=null;const doneWith=new Set();
+  let pid=asHost?null:info.id,doc=null,myR=0,judged=0,sides={},gone=false,bg=false,late=null,sentR=0,unDoc=()=>{},unSide=()=>{},off=()=>{},jT=null;const doneWith=new Set(),ngMap=new Map();
   partySheet(asHost,asHost?'':(person(info.host)||{}).name||'ホスト');
   const self={};curParty=self;
-  const stop=()=>{if(gone)return;gone=true;unDoc();unSide();off();clearTimeout(jT);curParty=null;
-    const m=sides[C.uid];if(pid&&m&&m.la!=null)C.party.setSide(pid,{t:m.t,r:m.r,how:m.how}).catch(()=>{}); // 位置は判定にだけ使い、すぐ消す
+  const strip=()=>{const m=sides[C.uid];if(pid&&m&&m.la!=null){sides[C.uid]={t:m.t,r:m.r,how:'ok:'+[...doneWith].join(',')};C.party.setSide(pid,sides[C.uid]).catch(()=>{})}}; // 位置は判定にだけ使い、終わったら消す
+  const stop=()=>{if(gone)return;gone=true;unDoc();off();curParty=null;
+    const m=sides[C.uid],wait=m&&m.r===myR&&(judged!==myR||(late&&late.ids.size))?m.t+LATE_MS-Date.now():0;
+    if(wait>0){bg=true;setTimeout(()=>{bg=false;unSide();clearTimeout(jT);strip()},wait)} // 2026-12-13 振った後に閉じても、相手の記録が届けば交換する
+    else{unSide();clearTimeout(jT);strip()}
     if(asHost&&liveBody&&nearOn()){liveBody={...liveBody};delete liveBody.pt;C.live.set(liveBody).catch(()=>{})}};
   const quit=()=>{const st=doc&&doc.state;stop();if(!pid)return;
     if(asHost){if(st!=='done')C.party.update(pid,{state:st==='go'?'done':'cancel'}).catch(()=>{})}else if(st==='open')C.party.leave(pid).catch(()=>{})};
-  const others=()=>doc?doc.members.filter(x=>x!==C.uid):[];
+  const others=()=>doc?doc.members.filter(x=>x!==C.uid&&!blocked.has(x)):[]; // ブロックした人とは交換しない（2026-12-23）
   const draw=()=>{if(gone||!$('#ptm')||!doc)return;$('#ptm').innerHTML=partyGrid(doc.members,doc.host,C.uid);const g=$('#ptgo');
     if(g){const n=doc.members.length;g.disabled=n<PARTY_MIN;g.textContent=n<PARTY_MIN?`あと${PARTY_MIN-n}人で始められます`:`${n}人で同時に振る！`}};
   const waitUI=()=>{$('#res').innerHTML=asHost?`<button class="btn press" id="ptgo" disabled>あと${PARTY_MIN-1}人で始められます</button><button class="btn sub press" style="margin-top:10px" data-close>キャンセル</button>`
       :`<p class="note" style="text-align:center">ホストの合図を待っています…</p><button class="btn sub press" style="margin-top:10px" data-close>抜ける</button>`;bindClose(quit);
     if(asHost)$('#ptgo').onclick=()=>{if(!doc||doc.members.length<PARTY_MIN)return;$('#ptgo').disabled=true;C.party.update(pid,{state:'go',r:(doc.r||0)+1,go:Date.now()}).catch(()=>{toast('始められませんでした。もう一度押してください');draw()})};draw()};
-  const judge=()=>{if(gone||!doc)return;const a=sides[C.uid];if(!a||a.r!==myR||judged===myR)return;
-    const mem=others(),got=mem.filter(x=>sides[x]&&sides[x].r===myR),w=Date.now()-a.t;
-    if(got.length<mem.length&&w<6000){clearTimeout(jT);jT=setTimeout(judge,6000-w+100);return} // 全員そろうか、自分が振ってから6秒まで待つ
-    judged=myR;clearTimeout(jT);const ok=[],ng=[];
-    mem.forEach(x=>{const b=sides[x];if(!b||b.r!==myR){ng.push([x,'振るのが間に合いませんでした']);return}
-      const dt=Math.abs(a.t-b.t);if(dt>WINDOW_MS){ng.push([x,`タイミングが${(dt/1000).toFixed(1)}秒ずれていました`]);return}
-      const dm=a.la!=null&&b.la!=null?dist(a,b)*1000:null,lim=Math.max(150,(a.acc||0)+(b.acc||0));
-      if(dm==null){ng.push([x,a.la==null?'あなたの位置情報が確認できませんでした':'位置情報が確認できませんでした']);return}
-      if(dm>lim){ng.push([x,`約${Math.round(dm)}m離れていました`]);return}ok.push(x)});
-    const fr=ok.filter(x=>!doneWith.has(x));fr.forEach(x=>doneWith.add(x));
-    setTimeout(()=>{if(pid&&a.la!=null)C.party.setSide(pid,{t:a.t,r:a.r,how:a.how}).catch(()=>{})},10000);
-    const left=ng.filter(([x])=>!doneWith.has(x));
-    $('#res').innerHTML=(fr.length?grantMany(fr.map(person),pid):`<div class="group"><b>${doneWith.size?'新しく交換できた人はいませんでした':'交換できませんでした'}</b></div>`)+partyNg(left)
+  const MISS='振るのが間に合いませんでした';
+  const why=(a,b)=>{if(!b||b.r!==a.r)return MISS;
+    const dt=Math.abs(a.t-b.t);if(dt>WINDOW_MS)return `タイミングが${(dt/1000).toFixed(1)}秒ずれていました`;
+    const dm=a.la!=null&&b.la!=null?dist(a,b)*1000:null,lim=Math.max(150,(a.acc||0)+(b.acc||0));
+    if(dm==null&&String(b.how||'').startsWith('ok:')&&b.how.slice(3).split(',').includes(C.uid))return ''; // 相手の端末ではもう成立している（位置は判定の後に消える）。片方だけ交換した状態にしない（2026-12-23）
+    if(dm==null)return a.la==null?'あなたの位置情報が確認できませんでした':'位置情報が確認できませんでした';
+    return dm>lim?`約${Math.round(dm)}m離れていました`:''};
+  let lastHtml='';
+  const show=fr=>{const wl=!!(late&&late.r===myR&&late.ids.size&&Date.now()<late.until),left=[...ngMap].filter(([x])=>!doneWith.has(x)&&!(wl&&late.ids.has(x)));
+    if(gone){if(fr.length){grantMany(fr.map(person),pid);render();toast(`${fr.map(x=>(person(x)||{}).name||'').join('・')}さんと交換しました`)}return} // 画面を閉じた後に届いた相手（2026-12-13）
+    if(fr.length)lastHtml=grantMany(fr.map(person),pid); // 交換は1回だけ。表示し直すときは同じ結果を使う
+    $('#res').innerHTML=(lastHtml||`<div class="group"><b>${wl?'ほかの人の記録が届くのを待っています…':doneWith.size?'新しく交換できた人はいませんでした':'交換できませんでした'}</b></div>`)+partyNg(left)
+      +(wl?'<div class="note" style="margin-top:8px">通信が遅れている人の記録が届くと、続けて交換します（1分まで）。閉じても大丈夫です。</div>':'')
       +(asHost&&left.length?`<div class="row" style="margin-top:14px"><button class="btn sub press" data-close>終える</button><button class="btn press" id="ptre">もう一度振る</button></div>`
-        :`<button class="btn press" style="margin-top:14px" data-close data-go="col">${left.length?'閉じる':'コレクションに入れる'}</button>`);
+        :`<button class="btn press" style="margin-top:14px" data-close data-go="col">${left.length||!lastHtml?'閉じる':'コレクションに入れる'}</button>`);
     bindClose(quit);flyBind();render();
     const re=$('#ptre');if(re)re.onclick=()=>{re.disabled=true;C.party.update(pid,{state:'go',r:(doc.r||0)+1,go:Date.now()}).catch(()=>{re.disabled=false;toast('合図を送れませんでした')})}};
+  // 6秒の判定に間に合わなかった相手の記録が、あとから届いたとき（通信の遅れ）。時刻は各自が振った時刻で比べるので、相手の端末での判定と同じ結果になる
+  const lateCheck=a=>{if(!late||late.r!==myR||Date.now()>late.until)return;const fr=[];
+    [...late.ids].forEach(x=>{const b=sides[x];if(!b||b.r!==myR)return;late.ids.delete(x);const w=why(a,b);if(w){ngMap.set(x,w);return}
+      ngMap.delete(x);if(!doneWith.has(x)){doneWith.add(x);fr.push(x)}});
+    if(fr.length)show(fr);else if(!gone&&$('#res'))show([])};
+  const judge=()=>{if((gone&&!bg)||!doc)return;const a=sides[C.uid];if(!a||a.r!==myR||sentR!==myR)return; // 自分の記録がクラウドに届いてから判定（相手に届いていないのに自分だけ交換しないように）
+    if(judged===myR){lateCheck(a);return}
+    const mem=others(),got=mem.filter(x=>sides[x]&&sides[x].r===myR),w=Date.now()-a.t;
+    if(got.length<mem.length&&w<6000){clearTimeout(jT);jT=setTimeout(judge,6000-w+100);return} // 全員そろうか、自分が振ってから6秒まで待つ
+    judged=myR;clearTimeout(jT);const ok=[];ngMap.clear();lastHtml='';
+    mem.forEach(x=>{const r=why(a,sides[x]);if(r)ngMap.set(x,r);else ok.push(x)});
+    const miss=[...ngMap].filter(([x,r])=>r===MISS&&!doneWith.has(x)).map(([x])=>x);
+    late=miss.length?{r:myR,until:a.t+LATE_MS,ids:new Set(miss)}:null;
+    if(late)setTimeout(()=>{if(late&&late.r===a.r){late.ids.clear();if(!gone&&judged===a.r&&$('#res'))show([])}},Math.max(0,late.until-Date.now())+50);
+    setTimeout(()=>{if(sides[C.uid]===a)strip()},late?LATE_MS:10000); // 遅れて届く人の判定にも自分の位置が要るので、待つ間は残す
+    const fr=ok.filter(x=>!doneWith.has(x));fr.forEach(x=>doneWith.add(x));
+    show(fr)};
   const round=r=>{myR=r;off();
-    off=partyShake(doc.members.length,how=>{off();const g=v=>Math.round(v*2000)/2000,body={t:Date.now(),r,how};
-      if(myPos&&Date.now()-myPos.at<180000)Object.assign(body,{la:g(myPos.la),lo:g(myPos.lo),acc:Math.round(myPos.acc)+35});
-      sides[C.uid]=body;buzz(30);$('#res').innerHTML=`<p class="note" style="text-align:center">${how==='振る'?'振りました':'押しました'}。みんなを待っています…</p>`;
-      C.party.setSide(pid,body).then(judge,()=>{toast('送れませんでした。通信環境を確認して、もう一度お試しください')})});bindClose(quit);getPos()};
+    off=partyShake(doc.members.length,async how=>{off();const g=v=>Math.round(v*2000)/2000,body={t:Date.now(),r,how},fresh=()=>myPos&&Date.now()-myPos.at<180000;
+      buzz(30);$('#res').innerHTML=`<p class="note" style="text-align:center">${how==='振る'?'振りました':'押しました'}。みんなを待っています…</p>`;
+      if(!fresh())await Promise.race([getPos(),new Promise(ok=>setTimeout(ok,4000))]); // 2026-12-13 位置が古いと全員と交換できないので、少しだけ待つ
+      if(fresh())Object.assign(body,{la:g(myPos.la),lo:g(myPos.lo),acc:Math.round(myPos.acc)+35});
+      if(gone||myR!==r)return;sides[C.uid]=body; // 待つ間に閉じた・次の回に進んだときは送らない（相手だけ交換したことにならないように）
+      C.party.setSide(pid,body).then(()=>{sentR=r;judge()},()=>{toast('送れませんでした。通信環境を確認して、もう一度お試しください')})});bindClose(quit);getPos()};
   const onDoc=d=>{if(gone)return;
     if(!d||d.state==='cancel'){stop();closeSheet();if(!asHost)toast('ホストが「みんなで交換」を終えました');return}
     if(!asHost&&!d.members.includes(C.uid)){stop();closeSheet();return}
     const fresh=!doc;doc=d;C.need(d.members.filter(x=>x!==C.uid),true);
     if(d.state==='go'&&(d.r||0)>myR){if(d.members.includes(C.uid))round(d.r);return}
-    if(d.state==='done'&&!judged){stop();closeSheet();toast('ホストが「みんなで交換」を終えました');return}
+    if(d.state==='done'&&!judged){const m=sides[C.uid];stop();closeSheet();if(!(m&&m.r===myR))toast('ホストが「みんなで交換」を終えました');return}
     if(fresh&&d.state==='open')waitUI();else draw();if(self.merge)self.merge()};
   const go=()=>{unDoc=C.party.sub(pid,onDoc);unSide=C.party.subSides(pid,m=>{sides={...sides,...m,[C.uid]:sides[C.uid]||m[C.uid]};judge()})};
   // 近くの人がほぼ同時に「みんなで交換」を押して部屋が2つできたとき：まだ誰も入っていない部屋のホストは、idの小さいホストの部屋に合流する（両方が同じ規則で決めるので食い違わない）
@@ -5058,6 +5110,10 @@ async function betaCheckin(x,b,rec){
   rec()}
 /* アプリを開いている間は位置を追い、スポットに着いたら知らせる（閉じているときは動かない） */
 let watchId=null,lastDrawn=null;const arrived=new Set();
+/* 位置や相手の情報が届いたときの描き直し。検索の入力中・選択中は終わるまで待つ（キーボードが閉じて、変換中の文字が消えていた・2026-12-23） */
+let bgWait=false;function bgRender(){const a=document.activeElement;
+  if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#view')){if(!bgWait){bgWait=true;a.addEventListener('blur',()=>setTimeout(()=>{bgWait=false;if(!$('#sh'))bgRender()},400),{once:true})}return}
+  bgWait=false;render()}
 // サーキット・ミュージアム・神社などは範囲に1分いたら到着（横を通り過ぎただけでは押さない。アプリ版の閉じているときの判定と同じ）。峠・橋・道・日本一・ダム・鉄道駅・PA/SA・道の駅は通過で押す（PASSCAT）
 const SPOT_DWELL=60e3,spotIn={},spotSeen={};
 const inRange=(x,p)=>dist(p,x)*1000<=(x.cat==='st'?Math.max(ST_R,Math.min(p.acc||0,300)):Math.max(x.cat==='tp'?700:300,Math.min(p.acc||0,500))); // 駅は線路沿いを通っただけで記録しないよう狭く。テーマパークは敷地が広く座標が真ん中のこともあるので広く
@@ -5075,12 +5131,12 @@ function planeOf(la,lo,acc,spd,t){if(plOn&&Date.now()-plAt>PLANE_KEEP)plOn=plRes
   return plRes=plOn||v>=PLANE_IN}
 function onPos(p){const c=p.coords;myPos={la:c.latitude,lo:c.longitude,acc:c.accuracy,at:Date.now(),spd:c.speed,ts:p.timestamp||Date.now()};onShopPos();onEvPos();
   const first=!here;here={la:myPos.la,lo:myPos.lo,label:'現在地'};if(first)spotSort='near';
-  if(tab==='sp'&&!$('#sh')&&(first||!lastDrawn||dist(lastDrawn,myPos)>0.2)){lastDrawn={...myPos};render()}
-  else if(tab==='me'&&!$('#sh')&&(first||!lastDrawn||dist(lastDrawn,myPos)>0.5)){lastDrawn={...myPos};render()}  // マイスタンプの近くのスポット
+  if(tab==='sp'&&!$('#sh')&&(first||!lastDrawn||dist(lastDrawn,myPos)>0.2)){lastDrawn={...myPos};bgRender()}
+  else if(tab==='me'&&!$('#sh')&&(first||!lastDrawn||dist(lastDrawn,myPos)>0.5)){lastDrawn={...myPos};bgRender()}  // マイスタンプの近くのスポット
   wantNear();  // 行きたいリストのスポットに3km以内まで近づいたら、その日1回だけ知らせる
   if(c.accuracy>500)return;if(planeOf(myPos.la,myPos.lo,myPos.acc,c.speed,myPos.ts)){for(const id in spotIn){delete spotIn[id];delete spotSeen[id]}return}
   const t=today(),now=Date.now(),fast=c.speed!=null&&c.speed>8; // 約30km/hより速いときは走行中とみなし、数え直す
-  const cand=SPOTS.filter(x=>x.la!=null&&!arrived.has(x.id)&&!spotlog.some(v=>v.id===x.id&&v.d===t)&&inRange(x,myPos));
+  const cand=SPOTS.filter(x=>x.la!=null&&inRange(x,myPos)&&!arrived.has(x.id+'|'+t)&&!spotlog.some(v=>v.id===x.id&&v.d===t)); // 近いかを先に見る（記録が多い人ほど重かった）。arrived は日付つき（開いたまま日をまたぐと翌日に記録されなかった・2026-12-23）
   for(const id in spotIn)if(!cand.some(x=>x.id===id)){delete spotIn[id];delete spotSeen[id]}
   const hit=cand.filter(x=>{if(PASSCAT[x.cat])return true;
     if(fast||!spotIn[x.id]||now-(spotSeen[x.id]||0)>SPOT_DWELL)spotIn[x.id]=now; // 位置が1分以上届いていなければ、そこから数え直す
@@ -5094,7 +5150,7 @@ function startWatch(){if(watchId!=null||!navigator.geolocation||document.hidden)
 function stopWatch(){if(watchId!=null)navigator.geolocation.clearWatch(watchId);watchId=null}
 document.addEventListener('visibilitychange',()=>document.hidden?stopWatch():startWatch());
 try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted'||geoOK())startWatch();s.onchange=()=>{if(s.state==='granted')startWatch();else if(s.state==='denied')stopWatch()}}).catch(()=>{if(geoOK())startWatch()})}catch(e){if(geoOK())startWatch()} // 2026-11-20 あとから許可した時も（ひまり指摘）
-function arrive(x){arrived.add(x.id);buzz([250,120,250]);sfx.chime(); // 運転中でも気づけるよう、長めに2回震わせる（2026-10-08 鈴木さん）
+function arrive(x){arrived.add(x.id+'|'+today());buzz([250,120,250]);sfx.chime(); // 運転中でも気づけるよう、長めに2回震わせる（2026-10-08 鈴木さん）
   if(PASSCAT[x.cat]||settings.autoIn){ // 自動記録オン（開いている間）も、ここでそのまま押す // 峠・橋・道は停まる場所がないので、通過で印を押す（運転中に画面を触らせない）
     if(spotlog.some(v=>v.id===x.id&&v.d===today()))return;
     const before=gotList(myStats()).map(q=>q.k);spotlog.push({id:x.id,d:today(),t:Date.now()});saveSpots();onSpotRecorded(x.id);
@@ -5159,6 +5215,7 @@ window.__passMark=passMark;window.__passNice=pid=>C.nice.send(pid).catch(()=>{})
 // 開いたとき：今日の分だけ確認し直す（相手が後から来た分を拾う）。読みすぎないよう10分に1回まで
 let passAt=0;const niceSeen=store.get('nices',{})||{};
 function passRecheck(){if(Date.now()-passAt<600000||settings.pass===false)return;passAt=Date.now();const t=today();
+  try{const pw=passToday().map(x=>x.pid);if(pw.length)Promise.resolve(C.need(pw)).catch(()=>{})}catch(e){} // 別の端末ですれ違った人が「退会したユーザー」になっていた（2026-12-23）
   Object.keys(passMine).filter(k=>k.endsWith('|'+t)).slice(0,20).forEach(k=>passCheck(k.slice(0,-t.length-1),t));
   C.nice.mine().then(v=>{const nw=Object.entries(v).filter(([id,at])=>typeof at==='number'&&at>(niceSeen[id]||0)&&!blocked.has(id));if(!nw.length)return;
     nw.forEach(([id,at])=>niceSeen[id]=at);store.set('nices',niceSeen);
@@ -5319,7 +5376,7 @@ function openTransfer(){
    <div class="list"><button class="li press" id="xfSend"><span class="exi">📤</span><div class="t"><b>このスマホから送る</b><span>前のスマホで押します。コードが出ます</span></div><span class="val">›</span></button>
     <button class="li press" id="xfRecv"><span class="exi">📥</span><div class="t"><b>このスマホで受け取る</b><span>新しいスマホで押します。コードを入力します</span></div><span class="val">›</span></button></div>
    <p class="note" style="margin:10px 4px 0">移すもの：フォトカードの写真・届いた手紙・ドライブの記録。交換やスポットの記録は、同じアカウントでログインすれば自動で戻ります。<br>写真はスマホで暗号化してから、受け渡しの間だけサーバーに預けます。受け取ると消え、受け取られなくても24時間で消えます。運営が中身を見ることはできません。</p>
-   <p class="note" style="margin:8px 4px 0">スマホが壊れたときに備えるには、「データの持ち出し」のファイル保存もお使いください。</p>
+   <p class="note" style="margin:8px 4px 0">スマホが壊れたときに備えるには、「データの持ち出し」のファイル保存もお使いください（届いた手紙はファイルに入りません）。</p>
    <button class="btn sub press" style="margin-top:12px" data-close>戻る</button>`);
   bindClose(openExport);$('#xfSend').onclick=xferSendUi;$('#xfRecv').onclick=xferRecvUi}
 async function xferSendUi(){
@@ -5454,16 +5511,18 @@ function confirmLetter(p,to,back){const q=person(to),x=SP(p.spot);
 /* --- 手紙を受け取る --- */
 let mailChecking=false,mailAgain=null;
 // 自分宛ての手紙だけを見張る（届いたときだけ読む）
-async function checkMail(L){if(settings.mailOff||!RL)return;if(mailChecking){mailAgain=L;return}mailChecking=true;let got=0;
+async function checkMail(L){if(settings.mailOff||!RL||!store.canSave())return; // 2026-12-23 止まっている画面が受け取ると、どこにも残らずに消えていた
+  if(mailChecking){mailAgain=L;return}mailChecking=true;let got=0;
   try{const ms=new Set(met());
     for(const x of L){if(!x||!x.id)continue;
-      if(blocked.has(x.from)||!ms.has(x.from)){await RL.mail.del(x.id).catch(()=>{});continue} // ブロックした相手・会ったことのない相手の手紙は受け取らない
-      if(mails.some(m=>m.id===x.id)){await RL.mail.del(x.id).catch(()=>{});continue}
+      if(!store.canSave())break;
+      if(blocked.has(x.from)||!ms.has(x.from)){if(await store.saveNow())await RL.mail.del(x.id).catch(()=>{});continue} // ブロックした相手・会ったことのない相手の手紙は受け取らない
+      const had=mails.find(m=>m.id===x.id);if(had){if(store.kept('mail1',had)||await store.saveNow())await RL.mail.del(x.id).catch(()=>{});continue}
       const b=await RL.mail.body(x.id);
       if(!b||typeof b.img!=='string'||!IMG_RE.test(b.img)||b.img.length>400000||typeof b.spot!=='string'||!DAY_RE.test(String(b.d))){await RL.mail.del(x.id).catch(()=>{});continue}
       await PDB.put(mailKey(x.id),b.img);phoCache[mailKey(x.id)]=b.img;
       mails.push({id:x.id,from:x.from,spot:b.spot,d:b.d,at:Date.now(),read:false});saveMails();got++;
-      await RL.mail.del(x.id).catch(()=>{}) // 手元に保存できたのでサーバーからは消す
+      if(await store.saveNow())await RL.mail.del(x.id).catch(()=>{}) // 一覧がクラウドに届いたと分かってから、サーバーの手紙を消す（だめなら次に開いたときに消す）
     }}catch(e){console.warn('mailbox',e)}
   mailChecking=false;if(got){sfx.chime();if(!$('#sh'))render();refreshMailBtn(true);toast(`手紙が${got}通届きました`)}
   if(mailAgain){const n=mailAgain;mailAgain=null;checkMail(n)}}

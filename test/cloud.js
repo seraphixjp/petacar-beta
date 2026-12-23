@@ -37,14 +37,58 @@ function bindReviewLogin(A, auth, onUser) {
     f.onsubmit = e => {
       e.preventDefault();
       A.signInWithEmailAndPassword(auth, document.getElementById('rvm').value.trim(), document.getElementById('rvp').value).then(r => { if (onUser && r && r.user) onUser(r.user) }).catch(er => {
-        const el = document.getElementById('rve'); el.hidden = false; el.textContent = 'ログインできませんでした（' + (er.code || er.message) + '）';
+        const el = document.getElementById('rve'); if (!el) return; el.hidden = false; el.textContent = 'ログインできませんでした（' + (er.code || er.message) + '）';
       });
     };
   };
 }
-function showError(where, e) { console.error(where, e); showGate(`<h1>アプリを読み込めませんでした</h1><p>${esc(where)}</p><details class="ghelp"><summary>エラーの詳細</summary><p class="gerr">${esc((e && (e.code || e.message)) || e)}</p></details><p>お手数ですが、この画面のスクリーンショットをサポート（<a href="mailto:info@seraphix-jp.com" style="color:var(--accent)">info@seraphix-jp.com</a>）へお送りください。</p><button class="gbtn" onclick="location.reload()">開き直す</button>`) }
-addEventListener('error', e => { if (gate.hidden) { const b = document.createElement('div'); b.className = 'errbar'; b.textContent = 'エラー: ' + (e.message || '') + ' @' + (e.lineno || ''); document.body.appendChild(b) } });
-addEventListener('unhandledrejection', e => { if (gate.hidden) { const b = document.createElement('div'); b.className = 'errbar'; b.textContent = 'エラー: ' + ((e.reason && (e.reason.code || e.reason.message)) || e.reason); document.body.appendChild(b) } });
+function showError(where, e) { console.error(where, e); logErr('fail', where + ' / ' + ((e && (e.code || e.message)) || e), ''); showGate(`<h1>アプリを読み込めませんでした</h1><p>${esc(where)}</p><details class="ghelp"><summary>エラーの詳細</summary><p class="gerr">${esc((e && (e.code || e.message)) || e)}</p></details><p>お手数ですが、この画面のスクリーンショットをサポート（<a href="mailto:info@seraphix-jp.com" style="color:var(--accent)">info@seraphix-jp.com</a>）へお送りください。</p><button class="gbtn" onclick="location.reload()">開き直す</button>`) }
+// 赤い帯は1本だけ・6秒で消す（押しても消える）。前は出るたびに重なり、開き直すまで残っていた（2026-12-20）
+let errBarT = null;
+function errBar(text) {
+  let b = document.getElementById('errmsg');
+  if (!b) { b = document.createElement('div'); b.id = 'errmsg'; b.className = 'errbar'; b.onclick = () => b.remove(); document.body.appendChild(b) }
+  b.textContent = 'エラー: ' + text; clearTimeout(errBarT); errBarT = setTimeout(() => b.remove(), 6000);
+}
+addEventListener('error', e => { if (gate.hidden) errBar((e.message || '') + (e.lineno ? ' @' + e.lineno : '')) });
+addEventListener('unhandledrejection', e => { if (gate.hidden && !/Indexed ?Database server lost/i.test(String((e.reason && e.reason.message) || e.reason))) errBar((e.reason && (e.reason.code || e.reason.message)) || e.reason) });
+/* ---------- エラーの記録（2026-12-13）：起きたエラーを運営だけが読める errlog に送る ----------
+   送るのは エラーの文・場所・起動の段階・版・端末の種類 だけ（位置・写真・入力した文字は送らない。メールアドレスと URL の ? 以降は消す）。
+   ログイン前や電波がないときは端末に貯め（最大30件）、次にログインできたときに送る。1回の起動で送るのは最大20件、同じエラーは1回だけ。90日で自動で消える（exp）。 */
+const APPVER = window.__appver || 'web-1223';
+const ERRQ_KEY = 'errq1', ERR_MAX = 20;
+let errSink = null, errSent = 0, errT = null, errBusy = false;
+const errSeen = new Set();
+const errClean = (x, n) => String(x ?? '').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<mail>').replace(/(https?:\/\/[^\s?#]*)[?#][^\s)]*/g, '$1').replace(/data:[^\s,]*,[^\s]{8,}/g, 'data:…').slice(0, n);
+const errQ = () => { try { const q = JSON.parse(localStorage.getItem(ERRQ_KEY) || '[]'); return Array.isArray(q) ? q : [] } catch (e) { return [] } };
+const errPut = q => { try { q.length ? localStorage.setItem(ERRQ_KEY, JSON.stringify(q.slice(-30))) : localStorage.removeItem(ERRQ_KEY) } catch (e) { } };
+function logErr(k, m, w) {
+  try {
+    m = errClean(m, 300); w = errClean(w, 120);
+    if (!m || /ResizeObserver loop/i.test(m)) return;
+    if (/^Script error\.?$/i.test(m)) w = 'muted' + (document.getElementById('smapc') ? ' map' : ''); // 中身が隠されたエラーも、起きたことは残す（2026-12-20）
+    const key = k + '|' + m + '|' + w; if (errSeen.has(key) || errSeen.size >= 60) return; errSeen.add(key);
+    const q = errQ(); q.push({ at: Date.now(), v: APPVER, pf: NATIVE ? window.Capacitor.getPlatform() : 'web', k, m, w, st: errClean((document.visibilityState === 'hidden' ? '[裏]' : '') + (window.__stage || ''), 60), ua: errClean(navigator.userAgent, 160) }); errPut(q);
+    errFlushSoon();
+  } catch (e) { }
+}
+const errFlushSoon = () => { if (errSink && !errT) errT = setTimeout(() => { errT = null; errFlush() }, 3000) };
+const errId = b => Number(b.at).toString(36) + '_' + h32([b.k, b.m, b.w].join('|'), 2166136261);
+async function errFlush() {
+  if (!errSink || errBusy || errSent >= ERR_MAX) return;
+  const q = errQ(); if (!q.length) return;
+  const batch = q.slice(0, ERR_MAX - errSent); errBusy = true;
+  // 1件ずつ結果を見て、届いた分はすぐ消す（前は1件でも失敗・中断すると全部残り、次の起動でまた送っていた）。
+  // 文書のIDは中身から決めるので、届いたのに返事を受け取れなかった分を送り直しても増えない（2回目は変更扱いで permission-denied＝届いている）
+  try {
+    await Promise.all(batch.map(b => (async () => errSink(b, errId(b)))().catch(e => { if (!e || e.code !== 'permission-denied') throw e })
+      .then(() => { errSent++; errPut(errQ().filter(x => errId(x) !== errId(b))) }).catch(e => console.warn('errlog', e))));
+  } finally { errBusy = false }
+}
+addEventListener('error', e => logErr('error', e.message || (e.error && e.error.message) || 'error', String(e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ':' + (e.colno || '')));
+addEventListener('unhandledrejection', e => { const r = e.reason; logErr('promise', (r && (r.code ? r.code + ' ' : '') + (r.message || '')) || String(r), r && r.stack ? String(r.stack).split('\n').slice(0, 2).join(' ') : '') });
+// cloud.js より前に起きたエラー（diag.js が控えたもの）も送る
+(window.__errs || []).slice(0, 6).forEach(x => logErr('early', x, ''));
 // .now() は書き込み待ちがあるときだけ走る（何も変えていない古い画面が、閉じるときに上書きしないように）
 const debounce = (fn, ms) => { let t = null; const f = () => { clearTimeout(t); t = setTimeout(() => { t = null; fn() }, ms) }; f.now = () => { if (t === null) return; clearTimeout(t); t = null; fn() }; f.cancel = () => { clearTimeout(t); t = null }; return f };
 
@@ -61,14 +105,16 @@ const imgMiss = new Set();     // この起動中に見つからなかった参�
 const imgWant = new Set();
 let imgBe = null, imgT = null, imgsChanged = () => { };
 // 端末の保存場所が開けない（プライベートモード等）ときは2秒であきらめて、毎回読む動きにする
-const idbOpen = (() => { let p = null; return () => p || (p = new Promise((ok, ng) => { const r = indexedDB.open('petacar', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); ok(db) }; r.onerror = () => ng(r.error); r.onblocked = () => ng(new Error('idb blocked')); setTimeout(() => ng(new Error('idb timeout')), 2000) })) })();
+let idbP = null;
+const idbOpen = () => idbP || (idbP = new Promise((ok, ng) => { const r = indexedDB.open('petacar', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => { const db = r.result; db.onversionchange = () => { db.close(); idbP = null }; db.onclose = () => { idbP = null }; ok(db) }; r.onerror = () => ng(r.error); r.onblocked = () => ng(new Error('idb blocked')); setTimeout(() => ng(new Error('idb timeout')), 2000) }));
 async function idbLoadAll() {
   try {
     const db = await idbOpen();
     await new Promise((ok, ng) => { const c = db.transaction('img').objectStore('img').openCursor(); c.onsuccess = () => { const k = c.result; if (!k) return ok(); if (typeof k.value === 'string') imgMem.set(k.key, k.value); k.continue() }; c.onerror = () => ng(c.error); setTimeout(ok, 3000) });
   } catch (e) { console.warn('idb', e) }
 }
-const idbPut = (k, v) => idbOpen().then(db => db.transaction('img', 'readwrite').objectStore('img').put(v, k)).catch(() => { });
+// iPhoneでは裏に回っている間に接続が切れることがある。切れていたら1度だけ開き直す（前は開き直すまで控えが残らず、次の起動でまた読みに行っていた・2026-12-23）。最初から開けない端末ではやり直さない
+const idbPut = (k, v, again) => idbOpen().then(db => new Promise((ok, ng) => { const t = db.transaction('img', 'readwrite'); t.objectStore('img').put(v, k); t.oncomplete = () => ok(); t.onerror = t.onabort = () => ng(t.error) }).catch(() => { if (again) return; idbP = null; return idbPut(k, v, true) })).catch(() => { });
 function keepImg(ref, v) { imgMem.set(ref, v); idbPut(ref, v) }
 // 画面が描くときに呼ぶ。手元になければ null を返して、まとめて読みに行く（届いたら描き直す）
 function imgOf(r) {
@@ -133,15 +179,32 @@ let SUPV = 0;
 const supVal = v => typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
 // プロフィールを書くときは、どの経路（通常の保存・バックアップからの復元）でも sup をサーバーの値にそろえる
 const withSup = d => { const o = { ...d }; delete o.sup; if (SUPV) o.sup = SUPV; return o };
+/* ---------- まだクラウドに届いていない記録の控え（2026-12-23） ----------
+   圏外で付けた印・交換は、電波が戻る前にアプリが終了すると消えていた（SDK の送信待ちはメモリの中だけ）。
+   足した分だけを端末に控え、クラウドに届いたと分かったら消す。次に開いたとき、控えにあってクラウドに無いものを足し直す。
+   控えるのは直近14日の分だけ（古い記録は番号の付け替えがあり、二重になるおそれがあるため） */
+const KEEP = { log2: x => x.pid + '|' + x.d, spot2: x => x.id + '|' + x.d, shop2: x => x.id + '|' + x.d, pho1: x => x.id, mail1: x => x.id };
+const PEND = uid => 'pend1:' + uid;
+const objs = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
 function makeStore(backend, profDoc, privDoc, mine) {
   SUPV = supVal((profDoc || {}).sup);
   const priv = { ...(privDoc || {}) };
+  const p0 = privDoc || {}, okKeys = {};
+  for (const k in KEEP) okKeys[k] = new Set(objs(p0[k]).map(KEEP[k]));
+  const writePend = () => { try {
+    const t = Date.now() - 14 * 864e5, lim = new Date(t).toLocaleDateString('sv'), o = {};
+    for (const k in KEEP) { const a = objs(priv[k]).filter(x => !okKeys[k].has(KEEP[k](x)) && ((+x.at || +x.t || 0) > t || String(x.d || '') >= lim)); if (a.length) o[k] = a }
+    Object.keys(o).length ? localStorage.setItem(PEND(backend.uid), JSON.stringify(o)) : localStorage.removeItem(PEND(backend.uid));
+  } catch (e) { console.warn('pend', e) } };
   let prof = profDoc || null;
   const ME_SKIP = ['sns', 'vers', 'stats', 'showStats', 'showRewards', 'pubEvents', 'upd', 'dev', 'wv'];
   const pickMe = p => { const o = {}; for (const k in p) if (!ME_SKIP.includes(k)) o[k] = p[k]; return o };
   // 交換とスポットの記録はアプリの操作では減らない。減った内容を書こうとしたら不具合なので書かない
   const cnt = p => ({ log2: Array.isArray(p.log2) ? p.log2.length : 0, spot2: Array.isArray(p.spot2) ? p.spot2.length : 0 });
   const base = { ...cnt(priv), real: !!(prof && !prof.def) };
+  let back = 0; // 前回届かなかった分を足し直す（件数の守り base は、足す前のサーバーの件数）
+  try { const q = JSON.parse(localStorage.getItem(PEND(backend.uid)) || 'null') || {}; for (const k in KEEP) { const a = objs(q[k]).filter(x => !okKeys[k].has(KEEP[k](x))); if (a.length) { priv[k] = [...(Array.isArray(priv[k]) ? priv[k] : []), ...a]; back += a.length } } } catch (e) { console.warn('pend', e) }
+  writePend();
   // 止めるのはおかしかった方だけ（プロフィールの異常で交換の記録まで止めない）
   const blocked = { priv: false, prof: false };
   const guardTrip = (kind, what) => {
@@ -155,15 +218,24 @@ function makeStore(backend, profDoc, privDoc, mine) {
       authRetried[what] = true; setTimeout(() => { authRetried[what] = false }, 60000);
       backend.refreshAuth().then(() => f(), () => f()); return }
     if (e && (e.code === 'invalid-argument' || e.code === 'permission-denied')) { bar('savebar', '保存できませんでした（' + (what || '') + '・' + e.code + '：' + String(e.message || '').replace(/^.*?:\s*/, '').slice(0, 90) + '）。お手数ですが、この画面のスクリーンショットをサポート（info@seraphix-jp.com）へお送りください'); return }
-    bar('savebar', '保存できませんでした。通信環境を確認してください。接続が戻ると自動で再試行します。'); setTimeout(f, 5000) };
-  const flushPriv = debounce(() => {
-    if (frozen || blocked.priv) return;
+    // 記録は端末に控えてあるので、電波がないだけのときは騒がず待つ。つながっているはずなのに1分以上だめなら知らせる（2026-12-23）
+    const net = what === '記録' && e && (e.code === 'unavailable' || e.code === 'deadline-exceeded');
+    if (!net || (++netFail >= 6 && navigator.onLine !== false)) bar('savebar', '保存できませんでした。通信環境を確認してください。接続が戻ると自動で再試行します。'); setTimeout(f, 5000) };
+  // 2026-12-23 書く直前にサーバーの版を確かめる。別の端末・画面が先に書いていたら、書かずに読み込み直す（裏で止まっていた古い画面が、新しい記録を上書きして消していた）
+  const mineOrLoaded = cur => !cur || cur._dev === DEV || (cur._dev === p0._dev && cur._at === p0._at);
+  let netFail = 0, lastAt = 0, privP = null, onStale = () => { };
+  const savePriv = () => {
+    if (frozen || blocked.priv) return Promise.resolve(false);
     const n = cnt(priv);
-    if (n.log2 < base.log2 || n.spot2 < base.spot2) return guardTrip('priv', `log ${base.log2}->${n.log2}, spot ${base.spot2}->${n.spot2}`);
-    backend.setPriv({ ...priv, _dev: DEV, _at: Date.now() }).then(() => {
-      base.log2 = Math.max(base.log2, n.log2); base.spot2 = Math.max(base.spot2, n.spot2); if (!blocked.prof) bar('savebar', '');
-    }, e => { console.warn('priv', e); retry(flushPriv, e, '記録') });
-  }, 800);
+    if (n.log2 < base.log2 || n.spot2 < base.spot2) { guardTrip('priv', `log ${base.log2}->${n.log2}, spot ${base.spot2}->${n.spot2}`); return Promise.resolve(false) }
+    const sent = {}; for (const k in KEEP) sent[k] = objs(priv[k]).map(KEEP[k]);
+    lastAt = Math.max(Date.now(), lastAt + 1); // 時計が戻っても、後から書いた方が新しいと分かるように
+    return privP = backend.setPriv({ ...priv, _dev: DEV, _at: lastAt }, mineOrLoaded).then(() => {
+      for (const k in KEEP) sent[k].forEach(x => okKeys[k].add(x)); writePend(); netFail = 0;
+      base.log2 = Math.max(base.log2, n.log2); base.spot2 = Math.max(base.spot2, n.spot2); if (!blocked.prof) bar('savebar', ''); return true;
+    }, e => { if (e && e.code === 'stale') onStale(); else { console.warn('priv', e); retry(flushPriv, e, '記録') } return false });
+  };
+  const flushPriv = debounce(savePriv, 800);
   // プロフィールの画像は参照（im:）にしてから書く。書き込みは1つずつ順番に
   let profQ = Promise.resolve();
   const R = v => toRef(v, backend.uid, mine);
@@ -174,6 +246,7 @@ function makeStore(backend, profDoc, privDoc, mine) {
     const me = { ...a.me }; delete me.sample; delete me.official; delete me.sup;
     const s = a.settings;
     const run = async () => {
+      if (privP) await Promise.race([privP, new Promise(r => setTimeout(r, 8000))]); // 記録の保存で「古い画面」と分かったら、プロフィールも書かない（2026-12-23）
       if (frozen || blocked.prof) return;
       // 以前の「版」の一覧は、昔の交換の記録を描くためだけに残す（新しい記録はスタンプの控え im を持つ）
       const vers = await Promise.all(((prof && prof.vers) || []).map(async x => x && typeof x === 'object' ? { ring: x.ring, img: await R(x.img) } : x));
@@ -190,8 +263,12 @@ function makeStore(backend, profDoc, privDoc, mine) {
   }, 1000);
   const flushAll = () => { flushPriv.now(); flushProf.now() };
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll() });
+  if (back) flushPriv();
   return {
-    flushAll, cancelAll: () => { flushPriv.cancel(); flushProf.cancel() },
+    flushAll, cancelAll: () => { flushPriv.cancel(); flushProf.cancel() }, setStale: f => { onStale = f },
+    canSave: () => !frozen && !blocked.priv,                                   // 止まっている画面では、手紙を受け取らない
+    saveNow: () => { flushPriv.cancel(); return savePriv() },                  // クラウドに届いたら true
+    kept: (k, x) => !!okKeys[k] && okKeys[k].has(KEEP[k](x)),                  // クラウドに届いたと確かめた記録か
     get(k, d) {
       if (LOCAL_KEYS.includes(k)) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }
       if (k === 'me2') return prof ? pickMe(prof) : d;
@@ -199,7 +276,7 @@ function makeStore(backend, profDoc, privDoc, mine) {
     },
     set(k, v) {
       if (LOCAL_KEYS.includes(k)) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } return }
-      if (k !== 'me2') { priv[k] = v; flushPriv() }
+      if (k !== 'me2') { priv[k] = v; if (KEEP[k]) writePend(); flushPriv() }
       if (PROFILE_SYNC.includes(k)) flushProf();
     },
   };
@@ -284,6 +361,24 @@ function setPeople(map, me) {
 }
 imgsChanged = () => peopleCbs.forEach(f => { try { f() } catch (e) { console.warn(e) } });
 
+/* ---------- 起動の読み込みのやり直し（2026-12-20） ----------
+   getDoc は、つながらないと1回で 'unavailable' を返す。前はそこで起動が止まっていた。
+   画面が裏にある間（位置情報でOSに起こされたときなど）は数えずに待ち、表にある間は3回までつなぎ直す */
+const whenVisible = () => document.visibilityState !== 'hidden' ? Promise.resolve() : new Promise(ok => { const f = () => { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', f); ok() } }; document.addEventListener('visibilitychange', f) });
+async function retryNet(fn, reconnect, waits = [1000, 2000, 4000]) {
+  let denied = false;
+  for (let n = 0; ;) {
+    try { return await fn() }
+    catch (e) {
+      if (e && e.code === 'permission-denied' && !denied) { denied = true; try { await reconnect(true) } catch (x) { console.warn('reconnect', x) } continue } // 2026-12-23 ログイン直後に通らないことがあるので、1度だけ認証を取り直す
+      if (!e || e.code !== 'unavailable') throw e;
+      if (document.visibilityState === 'hidden') await whenVisible();
+      else { if (n >= waits.length) throw e; step('電波を待っています…'); await new Promise(r => setTimeout(r, waits[n++])) }
+      try { await reconnect() } catch (x) { console.warn('reconnect', x) }
+    }
+  }
+}
+
 /* ---------- Firebase backend ---------- */
 async function firebaseBackend() {
   window.__stage = '起動に必要なデータを読み込んでいます';
@@ -300,8 +395,8 @@ async function firebaseBackend() {
         if (shown) return; shown = true;
         showGate(`<h1>ペタカー!</h1><p>実際に会った人とだけ、車のスタンプを交換できます。</p>
           ${IOS ? '<button class="gbtn apple" id="napple">Appleでサインイン</button>' : ''}<button class="gbtn${IOS ? ' sub' : ''}" id="ngoogle">Googleでログイン</button><p class="gerr" id="gerr" hidden></p>${AGREE}`);
-        const go = kind => { window.__stage = 'Googleログイン中'; nativeCred(A, kind).then(c => { window.__stage = 'アカウントを確認しています'; return A.signInWithCredential(auth, c) }).then(r => { if (r && r.user) finish(r.user) }).catch(e => {
-          const el = document.getElementById('gerr'); el.hidden = false;
+        const go = kind => { window.__stage = 'Googleログイン中'; nativeCred(A, kind).then(c => { if (done) return null; /* 2026-12-23 先に保存済みのログインが戻って読み込みが始まっていたら、後からの切り替えはしない（読み込みの途中で別のアカウントになり permission-denied で止まっていた） */ window.__stage = 'アカウントを確認しています'; return A.signInWithCredential(auth, c) }).then(r => { if (r && r.user) finish(r.user) }).catch(e => {
+          const el = document.getElementById('gerr'); if (!el) return; el.hidden = false; // 2026-12-20 二度押しの片方が、ログインが済んだ後に失敗で返ることがある
           const why = String((e && (e.code || e.message)) || e);
           // Appleの画面がエラー1000で閉じる＝iPhoneがApple IDにサインインしていない・2ファクタ認証が無い・制限付きのApple IDなど、端末側の事情
           el.textContent = /cancel|error 1001/i.test(why) ? 'ログインがキャンセルされました。'
@@ -332,7 +427,7 @@ async function firebaseBackend() {
       };
       bindReviewLogin(A, auth);
       const webLogin = pv => A.signInWithPopup(auth, pv).catch(e => {
-        const el = document.getElementById('gerr'); el.hidden = false;
+        const el = document.getElementById('gerr'); if (!el) return; el.hidden = false; // 2026-12-20 二度押しの片方が、ログインが済んだ後に失敗で返ることがある
         el.textContent = e.code === 'auth/popup-blocked' ? 'ログイン画面が開けませんでした。ブラウザのポップアップを許可してください。' : e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request' ? 'ログインがキャンセルされました。' : e.code === 'auth/account-exists-with-different-credential' ? 'このメールアドレスは別の方法（Google）で登録済みです。前回と同じボタンでログインしてください。' : 'ログインできませんでした（' + e.code + '）';
       });
       document.getElementById('glogin').onclick = () => webLogin(provider);
@@ -342,17 +437,22 @@ async function firebaseBackend() {
   window.__stage = 'アカウントを確認中';
   step('アカウントを確認しています…');
   const email = (user.email || '').toLowerCase();
-  let allowErr = null;
+
   let demo = false;
+  const reconnect = async fresh => { if (fresh && auth.currentUser) await auth.currentUser.getIdToken(true); await F.disableNetwork(db); await F.enableNetwork(db) };
   // 招待制のスイッチ：config/app の open が true なら、Google・Appleでログインした人は招待リストなしで使える
   // （メール／パスワードは審査用だけなので、招待リストに入っている人に限る）
   const social = (user.providerData || []).some(p => p.providerId === 'google.com' || p.providerId === 'apple.com');
   // 2つの確認は同時に問い合わせる（順番に待つと起動が遅くなる）
+  const allowed = await retryNet(async () => {
+  let allowErr = null, openErr = null;
   const [open, listed] = await Promise.all([
-    social ? F.getDoc(F.doc(db, 'config', 'app')).then(s => s.exists() && s.data().open === true).catch(() => false) : false,
+    social ? F.getDoc(F.doc(db, 'config', 'app')).then(s => s.exists() && s.data().open === true).catch(e => { openErr = e; return false }) : false,
     email ? F.getDoc(F.doc(db, 'allow', email)).then(s => { demo = !!(s.exists() && s.data().demo); return s.exists() }).catch(e => { allowErr = e; return false }) : false]);
   if (allowErr && allowErr.code !== 'permission-denied' && !open) throw allowErr;
-  const allowed = listed || open;
+  if (openErr && openErr.code === 'unavailable' && !listed) throw openErr; // 設定が読めないだけの人を「登録されていません」にしない
+  return listed || open;
+  }, reconnect);
   if (!allowed) {
     showGate(`<h1>このアカウントではご利用いただけません</h1><p><b>${esc(email)}</b> は、ペタカー!のアカウントとして登録されていません。ご不明な点は、このアドレスを添えてサポート（<a href="mailto:info@seraphix-jp.com" style="color:var(--accent)">info@seraphix-jp.com</a>）へお送りください。</p><button class="gbtn sub" id="gout">別のアカウントでログイン</button>`);
     document.getElementById('gout').onclick = () => A.signOut(auth).then(() => location.reload());
@@ -360,7 +460,7 @@ async function firebaseBackend() {
   }
   const uid = user.uid, D = (...p) => F.doc(db, ...p), Col = (...p) => F.collection(db, ...p);
   step('データを読み込んでいます…');
-  const [profSnap, privSnap, mineSnap] = await Promise.all([F.getDoc(D('users', uid)), F.getDoc(D('users', uid, 'priv', 'state')), F.getDoc(D('users', uid, 'priv', 'imgs'))]);
+  const [profSnap, privSnap, mineSnap] = await retryNet(() => Promise.all([F.getDoc(D('users', uid)), F.getDoc(D('users', uid, 'priv', 'state')), F.getDoc(D('users', uid, 'priv', 'imgs'))]), reconnect);
   const snapMap = qs => { const m = {}; qs.forEach(d => m[d.id] = d.data()); return m };
   const byIds = async (col, ids) => { const m = {}; for (let i = 0; i < ids.length; i += 30) { const qs = await F.getDocs(F.query(Col(col), F.where(F.documentId(), 'in', ids.slice(i, i + 30)))); qs.forEach(d => m[d.id] = d.data()) } return m };
   // 近くの人：約5kmのマス目の前後2マス（交換の判定と同じ範囲）だけを見る。位置なしの人も見る
@@ -371,7 +471,17 @@ async function firebaseBackend() {
     uid, demo, profDoc: profSnap.exists() ? profSnap.data() : null, privDoc: privSnap.exists() ? privSnap.data() : null,
     mine: mineSnap.exists() && Array.isArray(mineSnap.data().ids) ? mineSnap.data().ids : [],
     setProfile: d => Promise.resolve().then(() => F.setDoc(D('users', uid), sizeCheck(fsSafe(withSup(d)), 'profile'))),
-    setPriv: d => Promise.resolve().then(() => F.setDoc(D('users', uid, 'priv', 'state'), sizeCheck(fsSafe(d), 'state'))),
+    // fits：サーバーの今の版が、この画面の知っている版かを確かめる関数（復元のときは渡さない＝そのまま書く）
+    setPriv: (d, fits) => Promise.resolve().then(() => {
+      const ref = D('users', uid, 'priv', 'state'), body = sizeCheck(fsSafe(d), 'state');
+      if (!fits) return F.setDoc(ref, body);
+      return F.runTransaction(db, async t => {
+        const s = await t.get(ref), cur = s.exists() ? s.data() : null;
+        if (!fits(cur)) throw Object.assign(new Error('newer on server'), { code: 'stale' });
+        if (cur && cur._dev === d._dev && cur._at > d._at) return; // この画面が後から書いた分が先に届いている
+        t.set(ref, body);
+      });
+    }),
     getProfiles: ids => byIds('users', ids),
     subMyProf: cb => F.onSnapshot(D('users', uid), s => cb(s.exists() ? s.data() : null), e => console.warn('myprof', e)),
     getImgs: ids => byIds('img', ids),
@@ -466,6 +576,7 @@ async function firebaseBackend() {
       };
     })(),
     report: d => F.addDoc(Col('reports'), { ...d, by: uid, at: Date.now() }),
+    errlog: (d, id) => F.setDoc(D('errlog', uid + '_' + id), { ...d, by: uid, exp: F.Timestamp.fromMillis(Date.now() + 90 * 86400000) }),
     refreshAuth: () => (auth.currentUser ? auth.currentUser.getIdToken(true) : Promise.reject(new Error('no user'))),
     idToken: () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.reject(new Error('no user'))),
     providers: () => (auth.currentUser ? auth.currentUser.providerData.map(p => p.providerId) : []),
@@ -473,6 +584,13 @@ async function firebaseBackend() {
     link: async kind => { const u = auth.currentUser; if (NATIVE) await A.linkWithCredential(u, await nativeCred(A, kind)); else await A.linkWithPopup(u, kind === 'apple' ? appleProvider : provider); await u.reload().catch(() => { }) },
     signOut: () => (NATIVE ? FA.signOut().catch(() => { }) : Promise.resolve()).then(() => A.signOut(auth)).then(() => location.reload()),
     deleteAccount: async () => {
+      // 2026-12-23 前は全部消した後に本人確認を求めていて、そこでやめると、データだけ消えてアカウントが残った。先に確かめてから消す
+      const me = auth.currentUser, prov = me.providerData.map(p => p.providerId), last = Date.parse((me.metadata || {}).lastSignInTime) || 0;
+      if (Date.now() - last > 240000) {
+        const apple = prov.includes('apple.com');
+        if (!apple && !prov.includes('google.com')) throw Object.assign(new Error('requires recent login'), { code: 'auth/requires-recent-login' });
+        if (NATIVE) await A.reauthenticateWithCredential(me, await nativeCred(A, apple ? 'apple' : 'google')); else await A.reauthenticateWithPopup(me, apple ? appleProvider : provider);
+      }
       const baks = ['pre', 0, 1, 2, 3, 4, 5, 6].flatMap(k => ['b' + k, 'bp' + k]).concat(['phofix']).map(k => F.deleteDoc(D('users', uid, 'priv', k)));
       // 手紙（自分宛て・未配達の自分発）・受信設定・クラウドの写真
       const mq = await Promise.all(['to', 'from'].map(k => F.getDocs(F.query(Col('mail'), F.where(k, '==', uid))).catch(() => null)));
@@ -505,7 +623,7 @@ function mockBackend(uid) {
   return {
     uid, demo: !!params.get('demo'), profDoc: M.docs.get('users/' + uid) || null, privDoc: M.docs.get('users/' + uid + '/priv/state') || null,
     mine: ((M.docs.get('users/' + uid + '/priv/imgs') || {}).ids || []).slice(),
-    setProfile: d => put('users/' + uid, withSup(d)), setPriv: d => put('users/' + uid + '/priv/state', d),
+    setProfile: d => put('users/' + uid, withSup(d)), setPriv: (d, fits) => { const cur = M.docs.get('users/' + uid + '/priv/state') || null; return fits && !fits(cur) ? Promise.reject(Object.assign(new Error('newer on server'), { code: 'stale' })) : cur && cur._dev === d._dev && cur._at > d._at ? Promise.resolve() : put('users/' + uid + '/priv/state', d) },
     getProfiles: ids => { M.reads = (M.reads || 0) + ids.length; const m = {}; ids.forEach(id => { const d = M.docs.get('users/' + id); if (d) m[id] = JSON.parse(JSON.stringify(d)) }); return Promise.resolve(m) },
     subMyProf: cb => sub(() => cb(JSON.parse(JSON.stringify(M.docs.get('users/' + uid) || null)))),
     getImgs: ids => { M.imgReads = (M.imgReads || 0) + ids.length; const m = {}; ids.forEach(id => { const d = M.docs.get('img/' + id); if (d) m[id] = { ...d } }); return Promise.resolve(m) },
@@ -578,6 +696,7 @@ function mockBackend(uid) {
       };
     })(),
     report: d => put('reports/r' + Date.now(), { ...d, by: uid }),
+    errlog: (d, id) => { (window.__errlogMock = window.__errlogMock || []).push({ ...d, by: uid, id: uid + '_' + id }); return Promise.resolve() },
     providers: () => ['google.com'],
     link: () => Promise.resolve(),
     signOut: () => Promise.resolve(location.reload()),
@@ -591,6 +710,7 @@ const mockId = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && params.ge
 let be = null;
 try { be = mockId ? mockBackend(mockId) : await firebaseBackend() }
 catch (e) { showError('ログインまたは読み込みの途中で止まりました。', e) }
+if (be && be.errlog) { errSink = be.errlog; errFlush() }
 const ymdL = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const counts = d => ({ log: d && Array.isArray(d.log2) ? d.log2.length : 0, spot: d && Array.isArray(d.spot2) ? d.spot2.length : 0 });
 
@@ -605,6 +725,7 @@ async function dailyBackup() {
 
 // ?restore を付けて開くと、バックアップから戻す画面になる
 async function showRestore() {
+  SUPV = supVal((be.profDoc || {}).sup); // 2026-12-23 入れていなかったので、サポーターの人は permission-denied で戻せなかった
   step('バックアップを探しています…');
   const slots = ['pre', 0, 1, 2, 3, 4, 5, 6];
   const got = (await Promise.all(slots.map(s => be.bakGet(s, false).then(b => b && { ...b, slot: s }).catch(() => null)))).filter(Boolean).sort((a, b) => b.at - a.at);
@@ -633,6 +754,17 @@ async function showRestore() {
 if (be && params.has('restore')) showRestore().catch(e => showError('バックアップを読み込めませんでした。', e));
 else if (be) {
   imgBe = be;
+  // 同じスマホで別のアカウントに入り直したとき、閉じている間の印とルートの控えを混ぜない。前の人の分は取っておき、戻ったら使う（2026-12-23）
+  try {
+    const lu = localStorage.getItem('lastuid1');
+    if (lu && lu !== be.uid) for (const k of ['sfKeep', 'rtPend']) {
+      const v = localStorage.getItem(k), w = localStorage.getItem(k + ':' + be.uid);
+      if (v) localStorage.setItem(k + ':' + lu, v);
+      if (w) localStorage.setItem(k, w); else localStorage.removeItem(k);
+      localStorage.removeItem(k + ':' + be.uid);
+    }
+    localStorage.setItem('lastuid1', be.uid);
+  } catch (e) { console.warn('uid', e) }
   const mine = new Set((be.mine || []).map(id => 'im:' + id));
   const store = makeStore(be, be.profDoc, be.privDoc, mine);
   // 交換モード中だけ近くの人を見る（それ以外の時間は読み取りゼロ）
@@ -647,7 +779,7 @@ else if (be) {
     onPeople: f => peopleCbs.push(f), isOfficial: id => !!OFF[id],
     img: imgOf, need, phoFix: be.phoFix,
     live, ex: { ...be.ex, sub: cb => be.ex.sub(m => { need(Object.values(m).flatMap(x => [x.a, x.b])); cb(m) }) }, party: be.party, here: be.here, pass: be.pass, nice: be.nice, shops: be.shops, relay: be.relay, report: be.report, signOut: be.signOut, providers: be.providers, link: be.link, idToken: be.idToken, sup: () => SUPV,
-    deleteAccount: async () => { store.cancelAll(); const was = frozen; frozen = 'deleting'; try { await be.deleteAccount() } catch (e) { frozen = was; throw e } },
+    deleteAccount: async () => { store.cancelAll(); const was = frozen; frozen = 'deleting'; try { await be.deleteAccount(); try { localStorage.removeItem(PEND(be.uid)) } catch (e) { } } catch (e) { frozen = was; throw e } },
   };
   let started = false, gotPeople = false, gotCfg = false, wait = '', cfg = {}, maintShown = false;
   step('参加者を読み込んでいます…');
@@ -657,7 +789,7 @@ else if (be) {
   for (const k of Object.keys(pcache)) if (!UID_RE.test(k) || !pcache[k] || typeof pcache[k] !== 'object') delete pcache[k];
   const pf = be.profDoc || {};
   const myRefs = [pf.img, pf.bg && pf.bg.src, ...(Array.isArray(pf.garage) ? pf.garage.map(c => c && c.img) : [])];
-  const logIds = (Array.isArray((be.privDoc || {}).log2) ? be.privDoc.log2 : []).map(l => l && l.pid);
+  const logIds = objs(store.get('log2', [])).map(l => l.pid);
   (async () => {
     wait = '端末の保存場所'; await idbLoadAll();
     // 自分の画像は待ちすぎない（電波が弱いと止まるので、5秒で先に開いて、届いたら描き直す）
@@ -668,14 +800,16 @@ else if (be) {
     if (firstTime) await Promise.race([p, new Promise(r => setTimeout(r, 6000))]);
     setPeople(pMap(), be.uid);
     gotPeople = true; wait = gotCfg ? '' : '運営の設定'; start();
-  })().catch(e => { clearTimeout(slow); showError('参加者の一覧を読み込めませんでした。', e) });
-  const slow = setTimeout(() => { if (!started && !frozen) showError('データの読み込みに時間がかかっています。通信環境を確認して、もう一度お試しください。', 'timeout（' + (wait || '?') + '）') }, 15000);
+  })().catch(e => { clearInterval(slow); showError('参加者の一覧を読み込めませんでした。', e) });
+  // 15秒は、画面が表にあって動いている時間だけ数える（裏で止まっていた時間まで数え、戻った瞬間に時間切れにしていた・2026-12-20）
+  let slowN = 0;
+  const slow = setInterval(() => { if (document.visibilityState === 'hidden' || ++slowN < 15) return; clearInterval(slow); if (!started && !frozen) showError('データの読み込みに時間がかかっています。通信環境を確認して、もう一度お試しください。', 'timeout（' + (wait || '?') + '）') }, 1000);
   // 運営の設定（メンテナンス）が8秒たっても届かないときは、届いていないまま開く（届いたらその時点で止める）
   setTimeout(() => { if (!gotCfg) { gotCfg = true; start() } }, 8000);
   function start() {
     if (started || !gotPeople || !gotCfg || frozen) return;
-    started = true; clearTimeout(slow);
-    try { window.__startApp(); gate.hidden = true; gate.innerHTML = ''; dailyBackup().catch(e => console.warn('backup', e)) }
+    started = true; clearInterval(slow);
+    try { window.__startApp(); window.__stage = '利用中'; gate.hidden = true; gate.innerHTML = ''; dailyBackup().catch(e => console.warn('backup', e)) }
     catch (e) { showError('画面の準備中にエラーが起きました。', e) }
   }
 
@@ -688,7 +822,7 @@ else if (be) {
     if (cfg.maint && !staff) {
       if (maintShown) return;
       if (started) store.flushAll();   // 押した直後の記録は先に保存してから止める
-      store.cancelAll(); frozen = frozen || 'maint'; maintShown = true; clearTimeout(slow);
+      store.cancelAll(); frozen = frozen || 'maint'; maintShown = true; clearInterval(slow);
       showGate(`<h1>ただいまメンテナンス中です</h1><p>${esc(cfg.msg || 'アプリの更新作業をしています。終わると自動で開き直します。')}</p><p>これまでの記録はそのまま残っています。</p><div class="gspin"></div>`);
       return;
     }
@@ -702,9 +836,16 @@ else if (be) {
     store.cancelAll(); frozen = 'stale';
     const go = () => location.reload();
     if (document.visibilityState === 'hidden') { addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') go() }); return }
+    // 引き継ぎコードを出している間は、コードが隠れないよう待つ（保存はもう止まっている・2026-12-23）
+    if (document.getElementById('xfBody')) { const t = setInterval(() => { if (!document.getElementById('xfBody')) { clearInterval(t); ask() } }, 500); return }
+    ask();
+  };
+  const ask = () => {
+    const go = () => location.reload();
     showGate(`<h1>別の画面で記録が更新されました</h1><p>ほかのスマホやタブで、ペタカー! の記録が変わりました。古い内容で上書きしないように、最新の状態を読み込み直します。</p><button class="gbtn" id="sreload">読み込み直す</button>`);
     document.getElementById('sreload').onclick = go;
   };
+  store.setStale(stale);
   const p0 = be.privDoc || {}, f0 = be.profDoc || {};
   be.subMine(d => { if (d && d._dev !== DEV && !(d._dev === p0._dev && d._at === p0._at)) stale() });
 
