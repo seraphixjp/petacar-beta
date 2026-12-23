@@ -5701,5 +5701,5 @@ if(!store.get('onb2',0))showOnb();else upd11Later();
   const busy=()=>{const g=document.getElementById('gate');return !!g&&!g.hidden&&getComputedStyle(g).display!=='none'&&!!g.querySelector('.gspin,.gbox>p:only-child')};
   const tick=()=>{if(Date.now()-t0<2400||(busy()&&Date.now()-t0<10000))return setTimeout(tick,100);sp.classList.add('out');setTimeout(()=>sp.remove(),450)};setTimeout(tick,2400)})();
 </script>
-<script type="module" src="cloud.js"></script>
+<script type="module" src="cloud.js?v=dda1cf19dd0c"></script>
 </body></html>
