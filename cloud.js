@@ -55,7 +55,7 @@ addEventListener('unhandledrejection', e => { if (gate.hidden && !/Indexed ?Data
 /* ---------- エラーの記録（2026-12-13）：起きたエラーを運営だけが読める errlog に送る ----------
    送るのは エラーの文・場所・起動の段階・版・端末の種類 だけ（位置・写真・入力した文字は送らない。メールアドレスと URL の ? 以降は消す）。
    ログイン前や電波がないときは端末に貯め（最大30件）、次にログインできたときに送る。1回の起動で送るのは最大20件、同じエラーは1回だけ。90日で自動で消える（exp）。 */
-const APPVER = window.__appver || 'web-1223';
+const APPVER = window.__appver || 'web-1225';
 const ERRQ_KEY = 'errq1', ERR_MAX = 20;
 let errSink = null, errSent = 0, errT = null, errBusy = false;
 const errSeen = new Set();
@@ -270,12 +270,12 @@ function makeStore(backend, profDoc, privDoc, mine) {
     saveNow: () => { flushPriv.cancel(); return savePriv() },                  // クラウドに届いたら true
     kept: (k, x) => !!okKeys[k] && okKeys[k].has(KEEP[k](x)),                  // クラウドに届いたと確かめた記録か
     get(k, d) {
-      if (LOCAL_KEYS.includes(k)) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }
+      if (LOCAL_KEYS.includes(k) || /^tr(Run|Lv)_/.test(k)) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }
       if (k === 'me2') return prof ? pickMe(prof) : d;
       return k in priv ? priv[k] : d;
     },
     set(k, v) {
-      if (LOCAL_KEYS.includes(k)) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } return }
+      if (LOCAL_KEYS.includes(k) || /^tr(Run|Lv)_/.test(k)) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } return }
       if (k !== 'me2') { priv[k] = v; if (KEEP[k]) writePend(); flushPriv() }
       if (PROFILE_SYNC.includes(k)) flushProf();
     },
