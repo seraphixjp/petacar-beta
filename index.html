@@ -5148,7 +5148,7 @@ function trMap(){if(!trOn())return;
   if(!$('#smapc'))return openSpotMap();trBar();if(smMap){smSetFollow(true);trHook();trFit(true,false)}}
 // 地図の、上の印と下の面でかくれない範囲。横向きでは、面は左に出る
 function trPad(){const z=smMap.getSize(),e=$('#trbot'),s=trSide(),c=$('#smcard .smcard'),h=(e?e.offsetHeight:0)+(c&&!s?c.offsetHeight+22:0);return s?{z,l:(e?e.offsetWidth:0)+66,r:70,t:104,b:c?c.offsetHeight+26:30}:{z,l:50,r:50,t:Math.min(152,z.y*.24),b:h+48}}
-function trPan(ll,zoom,anim=true){const z=zoom||smMap.getZoom(),P=trPad(),q=smMap.project(ll,z).subtract([(P.l-P.r)/2,(P.t-P.b)/2]);trZat=Date.now();smMap.setView(smMap.unproject(q,z),z,{animate:anim})}
+function trPan(ll,zoom,anim=true){const z=zoom||smMap.getZoom(),P=trPad(),q=smMap.project(ll,z).subtract([(P.l-P.r)/2,(P.t-P.b)/2]);if(z!==smMap.getZoom())trZat=Date.now();smMap.setView(smMap.unproject(q,z),z,{animate:anim})}
 // 「＋」「−」：自分の車を真ん中に置いたまま、1段ずつ拡大・縮小する（2026-12-25 鈴木さん）。押したあとは広さを保ち、走っている間も車を真ん中に置き続ける（TR.cz）。指で動かしたら止まり、右下の丸で仲間も入る表示に戻る
 let trZt=null,trZa=0; // trZt＝目指す広さ、trZa＝動いている間（続けて押した分は、止まってからまとめて動かす）
 function trZoomGo(){if(!smMap||!TR||trZt==null)return;if(trZt===smMap.getZoom()){trZt=null;return}if(Date.now()-trZa<700)return;trZa=Date.now();if(TR.me.ll)trPan(TR.me.ll,trZt);else{trZat=Date.now();smMap.setZoom(trZt)}}
@@ -5159,11 +5159,16 @@ function trZoomAdd(){const m=$('#smap .smap');if(!m)return;trZt=null;trZa=0;if(!
   e.innerHTML=`<button class="press" id="trzi" aria-label="拡大（自分の車が真ん中）">${i('M12 5v14M5 12h14')}</button><button class="press" id="trzo" aria-label="縮小（自分の車が真ん中）">${i('M5 12h14')}</button>`;m.insertBefore(e,$('#smrtbar'));$('#trzi').onclick=()=>trZoom(1);$('#trzo').onclick=()=>trZoom(-1)}trZoomBtn()}
 // 走っている間は地図が自分と仲間を追う。指で動かしたら止まり、右下の丸で戻る。「全員」は20秒で自分に戻る
 function trKeep(){if(!smMap||!smFollow||$('#smlist').firstChild)return;if(trWide){if(Date.now()-trWideAt<20000)return;trWide=false;return trFit(true,false)}const L=[TR.me,...TR.ppl].map(trLL).filter(Boolean);
-  if(TR.cz&&TR.me.ll){TR.fitN=L.length;if(Date.now()-trZa<700)return;const P=trPad(),c=smMap.latLngToContainerPoint(TR.me.ll);if(Math.hypot(c.x-(P.z.x+P.l-P.r)/2,c.y-(P.z.y+P.t-P.b)/2)>12)trPan(TR.me.ll);return} // 「＋」「−」を押したあと：広さはそのまま、車を真ん中に
+  if(smMap.touchZoom&&smMap.touchZoom._zooming)return; // 2本指で広さを変えている間は動かさない
+  // 走っている間は、車（仲間がいるときは全員の真ん中）を画面の真ん中に置き続ける。前は印が画面の端に来るまで地図が止まったままで、時速50kmだと8分以上動かず、「マップが動かない」と報告があった（2026-12-25）。停車中は、位置の小さなゆれでは動かさない
+  const P=trPad(),mid=(c,g)=>{if(Math.hypot(c.x-(P.z.x+P.l-P.r)/2,c.y-(P.z.y+P.t-P.b)/2)>g)trPan(smMap.containerPointToLatLng(c))},go=TR.me.still>0?12:2,my=()=>smMap.latLngToContainerPoint(TR.me.ll);
+  if(TR.cz&&TR.me.ll){TR.fitN=L.length;if(Date.now()-trZa<700)return;return mid(my(),go)} // 「＋」「−」を押したあと：広さはそのまま、車を真ん中に
   if(L.length>(TR.fitN||0)){TR.fitN=L.length;return trFit(true,false)} // 自分の位置が取れたとき・仲間が増えたときは、全員が入るように寄せ直す
-  if(!L.length)return;const P=trPad(),out=c=>c.x<P.l-14||c.x>P.z.x-P.r+14||c.y<P.t||c.y>P.z.y-P.b+4,q=L.map(l=>smMap.latLngToContainerPoint(l)),zm=TR.uz||$('#smcard').firstChild; // zm＝いまの広さを保つ（指で変えた・スポットを見ている）
-  if(L.length===1||zm){if(TR.me.ll&&out(q[0]))trPan(TR.me.ll);return}
-  const sp=k=>Math.max(...q.map(c=>c[k]))-Math.min(...q.map(c=>c[k])),far=smMap.getZoom()<14&&Date.now()-trZat>15000&&sp('x')<(P.z.x-P.l-P.r)/3&&sp('y')<(P.z.y-P.t-P.b)/3;if(far||q.some(out))trFit(true,false)}
+  if(!L.length)return;const q=L.map(l=>smMap.latLngToContainerPoint(l));
+  if($('#smcard').firstChild){const c=q[0];if(TR.me.ll&&(c.x<P.l-14||c.x>P.z.x-P.r+14||c.y<P.t||c.y>P.z.y-P.b+4))trPan(TR.me.ll);return} // スポットを見ている間は、車が端に来るまで動かさない
+  if(L.length===1||TR.uz){if(TR.me.ll)mid(my(),go);return} // 指で変えた広さは保つ
+  const m=(k,f)=>f(...q.map(c=>c[k])),x0=m('x',Math.min),x1=m('x',Math.max),y0=m('y',Math.min),y1=m('y',Math.max),W=P.z.x-P.l-P.r,H=P.z.y-P.t-P.b,far=smMap.getZoom()<14&&Date.now()-trZat>15000&&x1-x0<W/3&&y1-y0<H/3;
+  if(far||x1-x0>W+28||y1-y0>H+4)return trFit(true,false);mid(window.L.point((x0+x1)/2,(y0+y1)/2),go)}
 const trSeeMe=()=>{if(!TR.me.ll)return true;const c=smMap.latLngToContainerPoint(TR.me.ll),P=trPad();return c.x>=P.l-14&&c.x<=P.z.x-P.r+14&&c.y>=P.t-10&&c.y<=P.z.y-P.b+14};
 // 右下の丸：1回で自分（と仲間）、もう1回で近くの人まで
 function trLoc(){const near=TR.me.ll?trNear().map(c=>[trKm(TR.me.ll,trMid(TR.seenC[c.who.id].c)),c]).filter(x=>x[0]<=20).sort((a,b)=>a[0]-b[0]).slice(0,3):[];
