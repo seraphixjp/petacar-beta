@@ -20,6 +20,9 @@ const peopleCbs = [];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LOGO = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="22" fill="#e8551c"/><text x="44" y="60" text-anchor="middle" font-size="22" textLength="64" lengthAdjust="spacingAndGlyphs" fill="#fff" transform="rotate(-8 50 50)" font-family="Dela Gothic One,Hiragino Sans,sans-serif">ペタカー</text><text x="77" y="60" font-size="22" fill="#121820" transform="rotate(-8 50 50)" font-family="Dela Gothic One,sans-serif">!</text><path d="M18 74h64" stroke="#121820" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8"/></svg>`;
+// 圏外で開いたとき（2026-12-26）。true になったら、裏で続いているログイン・読み込みは画面に触らない
+let offMode = false, SNAP = null, snapGone = false;
+const offTries = () => { try { return +sessionStorage.getItem('offn') || 0 } catch (e) { return 0 } };
 function showGate(html) { gate.hidden = false; gate.innerHTML = `<div class="gbox"><div class="glogo">${LOGO}</div>${html}</div>`; }
 // ストア審査（投稿のあるアプリ）：ログインの前に利用規約への同意を明示する
 const AGREE = '<p class="ghelp">ログインすると、<a href="https://seraphixjp.github.io/petacar-beta/terms.html" target="_blank" rel="noopener">利用規約</a>と<a href="https://seraphixjp.github.io/petacar-beta/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したものとします。不快な写真や名前は禁止です。見つけた場合は削除します。</p>';
@@ -55,7 +58,7 @@ addEventListener('unhandledrejection', e => { if (gate.hidden && !/Indexed ?Data
 /* ---------- エラーの記録（2026-12-13）：起きたエラーを運営だけが読める errlog に送る ----------
    送るのは エラーの文・場所・起動の段階・版・端末の種類 だけ（位置・写真・入力した文字は送らない。メールアドレスと URL の ? 以降は消す）。
    ログイン前や電波がないときは端末に貯め（最大30件）、次にログインできたときに送る。1回の起動で送るのは最大20件、同じエラーは1回だけ。90日で自動で消える（exp）。 */
-const APPVER = window.__appver || 'web-1225';
+const APPVER = window.__appver || 'web-1227';
 const ERRQ_KEY = 'errq1', ERR_MAX = 20;
 let errSink = null, errSent = 0, errT = null, errBusy = false;
 const errSeen = new Set();
@@ -115,6 +118,12 @@ async function idbLoadAll() {
 }
 // iPhoneでは裏に回っている間に接続が切れることがある。切れていたら1度だけ開き直す（前は開き直すまで控えが残らず、次の起動でまた読みに行っていた・2026-12-23）。最初から開けない端末ではやり直さない
 const idbPut = (k, v, again) => idbOpen().then(db => new Promise((ok, ng) => { const t = db.transaction('img', 'readwrite'); t.objectStore('img').put(v, k); t.oncomplete = () => ok(); t.onerror = t.onabort = () => ng(t.error) }).catch(() => { if (again) return; idbP = null; return idbPut(k, v, true) })).catch(() => { });
+const idbGet = k => idbOpen().then(db => new Promise((ok, ng) => { const r = db.transaction('img').objectStore('img').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error) }));
+/* ---------- 圏外でも開けるように、最後にサーバーと合っていた自分の記録を端末に1つ残す（2026-12-26） ----------
+   文字列ではなく物として入れるので、画像の読み込み（idbLoadAll）には混ざらない。ログアウト・退会で消す */
+let snapT = null;
+function snapKeep(o) { if (snapGone || offMode) return; SNAP = { ...(SNAP || {}), ...o, at: Date.now() }; clearTimeout(snapT); snapT = setTimeout(() => { if (!snapGone && SNAP && SNAP.uid) try { idbPut('snap1', JSON.parse(JSON.stringify(SNAP))) } catch (e) { console.warn('snap', e) } }, 500) }
+function snapDrop() { snapGone = true; SNAP = null; clearTimeout(snapT); return idbPut('snap1', 0) }
 function keepImg(ref, v) { imgMem.set(ref, v); idbPut(ref, v) }
 // 画面が描くときに呼ぶ。手元になければ null を返して、まとめて読みに行く（届いたら描き直す）
 function imgOf(r) {
@@ -225,12 +234,15 @@ function makeStore(backend, profDoc, privDoc, mine) {
   const mineOrLoaded = cur => !cur || cur._dev === DEV || (cur._dev === p0._dev && cur._at === p0._at);
   let netFail = 0, lastAt = 0, privP = null, onStale = () => { };
   const savePriv = () => {
+    if (backend.offline) return Promise.resolve(false); // 圏外で開いた画面からは書かない。足した印は控え（pend1）に残り、つながって読み直したときに足される
     if (frozen || blocked.priv) return Promise.resolve(false);
     const n = cnt(priv);
     if (n.log2 < base.log2 || n.spot2 < base.spot2) { guardTrip('priv', `log ${base.log2}->${n.log2}, spot ${base.spot2}->${n.spot2}`); return Promise.resolve(false) }
     const sent = {}; for (const k in KEEP) sent[k] = objs(priv[k]).map(KEEP[k]);
     lastAt = Math.max(Date.now(), lastAt + 1); // 時計が戻っても、後から書いた方が新しいと分かるように
-    return privP = backend.setPriv({ ...priv, _dev: DEV, _at: lastAt }, mineOrLoaded).then(() => {
+    const body = { ...priv, _dev: DEV, _at: lastAt };
+    return privP = backend.setPriv(body, mineOrLoaded).then(() => {
+      snapKeep({ priv: body });
       for (const k in KEEP) sent[k].forEach(x => okKeys[k].add(x)); writePend(); netFail = 0;
       base.log2 = Math.max(base.log2, n.log2); base.spot2 = Math.max(base.spot2, n.spot2); if (!blocked.prof) bar('savebar', ''); return true;
     }, e => { if (e && e.code === 'stale') onStale(); else { console.warn('priv', e); retry(flushPriv, e, '記録') } return false });
@@ -240,7 +252,7 @@ function makeStore(backend, profDoc, privDoc, mine) {
   let profQ = Promise.resolve();
   const R = v => toRef(v, backend.uid, mine);
   const flushProf = debounce(() => {
-    if (frozen || blocked.prof) return;
+    if (backend.offline || frozen || blocked.prof) return;
     const a = window.__app; if (!a) return;
     if (base.real && a.me.def) return guardTrip('prof', 'profile reset to default');
     const me = { ...a.me }; delete me.sample; delete me.official; delete me.sup;
@@ -256,7 +268,7 @@ function makeStore(backend, profDoc, privDoc, mine) {
       if (frozen || blocked.prof) return;
       prof = { ...me, img, bg: bg && bg.kind === 'photo' && !bg.src ? { kind: 'preset', id: 'night' } : bg, garage, sns: s.showSns ? (s.sns || []).filter(Boolean).slice(0, 2) : [], vers, stats: s.pubStats || s.pubRewards ? { ...a.myStats(), pins: s.pubRewards ? a.myPins() : [] } : { pins: [] }, showStats: !!s.pubStats, showRewards: !!s.pubRewards, pubEvents: !!s.pubEvents, dev: DEV, wv: Math.random().toString(36).slice(2, 10) };
       if (!me.def) base.real = true;
-      await backend.setProfile(prof);
+      await backend.setProfile(prof); snapKeep({ prof: SUPV ? { ...prof, sup: SUPV } : prof, mine: [...mine].map(r => r.slice(3)) });
       if (!blocked.priv) bar('savebar', '');
     };
     profQ = profQ.then(run).catch(e => { console.warn('profile', e); retry(flushProf, e, 'プロフィール') });
@@ -266,7 +278,7 @@ function makeStore(backend, profDoc, privDoc, mine) {
   if (back) flushPriv();
   return {
     flushAll, cancelAll: () => { flushPriv.cancel(); flushProf.cancel() }, setStale: f => { onStale = f },
-    canSave: () => !frozen && !blocked.priv,                                   // 止まっている画面では、手紙を受け取らない
+    canSave: () => !frozen && !blocked.priv && !backend.offline,                                   // 止まっている画面では、手紙を受け取らない
     saveNow: () => { flushPriv.cancel(); return savePriv() },                  // クラウドに届いたら true
     kept: (k, x) => !!okKeys[k] && okKeys[k].has(KEEP[k](x)),                  // クラウドに届いたと確かめた記録か
     get(k, d) {
@@ -373,10 +385,52 @@ async function retryNet(fn, reconnect, waits = [1000, 2000, 4000]) {
       if (e && e.code === 'permission-denied' && !denied) { denied = true; try { await reconnect(true) } catch (x) { console.warn('reconnect', x) } continue } // 2026-12-23 ログイン直後に通らないことがあるので、1度だけ認証を取り直す
       if (!e || e.code !== 'unavailable') throw e;
       if (document.visibilityState === 'hidden') await whenVisible();
-      else { if (n >= waits.length) throw e; step('電波を待っています…'); await new Promise(r => setTimeout(r, waits[n++])) }
+      else { if (n >= waits.length) throw e; stepF('電波を待っています…'); await new Promise(r => setTimeout(r, waits[n++])) }
       try { await reconnect() } catch (x) { console.warn('reconnect', x) }
     }
   }
+}
+
+const stepF = t => { if (!offMode) step(t) };
+
+/* ---------- 圏外で開く（2026-12-26 鈴木さん「電波のない所でスポットが取れない」） ----------
+   前は、サーバーから記録を読めないとアプリが開かず、印を押せなかった。端末の控えがあれば、それで開く。
+   この画面からはサーバーに何も書かない（古い控えで新しい記録を上書きしないため）。押した印は pend1 に残り、つながったら読み直して足す */
+function offBackend(s) {
+  const no = () => Promise.reject(Object.assign(new Error('offline'), { code: 'unavailable' })), un = () => () => { }, all = (o, f) => Object.fromEntries(o.split(' ').map(k => [k, f]));
+  return {
+    offline: true, uid: s.uid, demo: !!s.demo, profDoc: s.prof || null, privDoc: s.priv || null, mine: Array.isArray(s.mine) ? s.mine : [],
+    ...all('setProfile setPriv getProfiles getImgs putImg addMine bakGet bakPut report refreshAuth idToken link signOut deleteAccount', no), ...all('subMyProf subMine official shops', un),
+    config: cb => { setTimeout(() => cb({}), 0); return () => { } }, providers: () => [],
+    live: { set: no, clear: () => Promise.resolve(), watch: un }, ex: { ...all('create update setSide', no), ...all('sub subSides', un) }, party: { ...all('create join leave update setSide', no), ...all('sub subSides', un) },
+    here: { add: no, sub: un }, pass: all('mark get unmark', no), nice: { send: no, mine: () => Promise.resolve({}) }, phoFix: all('get done', no),
+    relay: { xfer: all('put exists get del', no), mail: { ...all('setBox send body del', no), sub: un }, cb: all('idx put addIdx get delAll', no) },
+  };
+}
+const netErr = e => !!e && (['unavailable', 'deadline-exceeded', 'auth/network-request-failed'].includes(e.code) || /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(String(e.message || '')));
+async function openBackend() {
+  SNAP = await Promise.race([idbGet('snap1').catch(() => null), new Promise(r => setTimeout(() => r(null), 2500))]);
+  if (!SNAP || typeof SNAP !== 'object' || !SNAP.uid || !SNAP.priv || params.has('restore')) { SNAP = null; return firebaseBackend() }
+  return new Promise((ok, ng) => {
+    let fin = false, n = 0, t = null; const wait = offTries() ? 30 : 12; // つながったと見て読み直した直後は、長めに待つ
+    const end = f => { if (fin) return; fin = true; clearInterval(t); f() };
+    const off = () => { if (!snapGone && SNAP) end(() => { offMode = true; ok(offBackend(SNAP)) }) };
+    t = setInterval(() => { if (document.visibilityState === 'hidden') return; n++; if (n >= wait || (n >= 2 && navigator.onLine === false)) off() }, 1000);
+    firebaseBackend().then(b => end(() => ok(b)), e => { if (netErr(e)) off(); end(() => ng(e)) });
+  });
+}
+// 圏外で開いた画面：帯で知らせ、つながったら読み直す。シート・地図・入力の途中では待つ
+function offWatch() {
+  const busy = () => document.getElementById('sh') || document.getElementById('smapc') || document.querySelector('.onb') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  const say = (x, on) => { bar('offbar', x, '#46566e'); const b = document.getElementById('offbar'); if (b) { b.style.fontFamily = 'inherit'; b.onclick = on || null } };
+  say('圏外のため、この端末の控えで開いています。押した印は端末に残り、つながると保存されます');
+  let back = false, last = 0, going = false; const go = () => { if (going) return; going = true; try { sessionStorage.setItem('offn', offTries() + 1) } catch (e) { } location.reload() };
+  const look = async () => {
+    if (document.visibilityState === 'hidden' || navigator.onLine === false) return;
+    if (!back && Date.now() - last >= Math.min(300, 15 * 2 ** offTries()) * 1000) { last = Date.now(); try { await fetch('https://firestore.googleapis.com/', { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }); back = true; say('電波が戻りました。ここを押すと、記録を読み直して保存します', go) } catch (e) { } }
+    if (back && !busy()) go();
+  };
+  setInterval(look, 3000);
 }
 
 /* ---------- Firebase backend ---------- */
@@ -392,7 +446,7 @@ async function firebaseBackend() {
     let done = false, shown = false;
     const finish = u => { if (done) return; done = true; res(u) };
     const showNativeLogin = () => {
-        if (shown) return; shown = true;
+        if (shown || offMode) return; shown = true;
         showGate(`<h1>ペタカー!</h1><p>実際に会った人とだけ、車のスタンプを交換できます。</p>
           ${IOS ? '<button class="gbtn apple" id="napple">Appleでサインイン</button>' : ''}<button class="gbtn${IOS ? ' sub' : ''}" id="ngoogle">Googleでログイン</button><p class="gerr" id="gerr" hidden></p>${AGREE}`);
         const go = kind => { window.__stage = 'Googleログイン中'; nativeCred(A, kind).then(c => { if (done) return null; /* 2026-12-23 先に保存済みのログインが戻って読み込みが始まっていたら、後からの切り替えはしない（読み込みの途中で別のアカウントになり permission-denied で止まっていた） */ window.__stage = 'アカウントを確認しています'; return A.signInWithCredential(auth, c) }).then(r => { if (r && r.user) finish(r.user) }).catch(e => {
@@ -408,9 +462,11 @@ async function firebaseBackend() {
         bindReviewLogin(A, auth, finish);
     };
     // アプリ版：ログイン状態の確認が返ってこない端末があるので、6秒待っても来なければログイン画面を出す
-    if (NATIVE) setTimeout(() => { if (!done && !shown) { window.__stage = 'ログイン状態の確認が返らない→ログイン画面'; showNativeLogin() } }, 6000);
+    if (NATIVE) setTimeout(() => { if (!done && !shown && !(SNAP && !offTries())) { window.__stage = 'ログイン状態の確認が返らない→ログイン画面'; showNativeLogin() } }, 6000);
     const un = A.onAuthStateChanged(auth, u => {
       if (u) { un(); finish(u); return }
+      if (offMode) return;
+      snapDrop(); // ログアウトしている端末では、前の人の控えで開かない
       if (NATIVE) { showNativeLogin(); return }
       // LINEなどアプリ内のブラウザではGoogleログインが戻ってこない。LINEは外部ブラウザで開き直せる
       const ua = navigator.userAgent, inApp = /\bLine\/|FBAN|FBAV|Instagram|; wv\)/i.test(ua);
@@ -435,7 +491,7 @@ async function firebaseBackend() {
     });
   });
   window.__stage = 'アカウントを確認中';
-  step('アカウントを確認しています…');
+  stepF('アカウントを確認しています…');
   const email = (user.email || '').toLowerCase();
 
   let demo = false;
@@ -453,13 +509,15 @@ async function firebaseBackend() {
   if (openErr && openErr.code === 'unavailable' && !listed) throw openErr; // 設定が読めないだけの人を「登録されていません」にしない
   return listed || open;
   }, reconnect);
+  if (offMode) return null;
   if (!allowed) {
+    snapDrop();
     showGate(`<h1>このアカウントではご利用いただけません</h1><p><b>${esc(email)}</b> は、ペタカー!のアカウントとして登録されていません。ご不明な点は、このアドレスを添えてサポート（<a href="mailto:info@seraphix-jp.com" style="color:var(--accent)">info@seraphix-jp.com</a>）へお送りください。</p><button class="gbtn sub" id="gout">別のアカウントでログイン</button>`);
     document.getElementById('gout').onclick = () => A.signOut(auth).then(() => location.reload());
     return null;
   }
   const uid = user.uid, D = (...p) => F.doc(db, ...p), Col = (...p) => F.collection(db, ...p);
-  step('データを読み込んでいます…');
+  stepF('データを読み込んでいます…');
   const [profSnap, privSnap, mineSnap] = await retryNet(() => Promise.all([F.getDoc(D('users', uid)), F.getDoc(D('users', uid, 'priv', 'state')), F.getDoc(D('users', uid, 'priv', 'imgs'))]), reconnect);
   const snapMap = qs => { const m = {}; qs.forEach(d => m[d.id] = d.data()); return m };
   const byIds = async (col, ids) => { const m = {}; for (let i = 0; i < ids.length; i += 30) { const qs = await F.getDocs(F.query(Col(col), F.where(F.documentId(), 'in', ids.slice(i, i + 30)))); qs.forEach(d => m[d.id] = d.data()) } return m };
@@ -708,7 +766,7 @@ function mockBackend(uid) {
 const params = new URLSearchParams(location.search);
 const mockId = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && params.get('mock');
 let be = null;
-try { be = mockId ? mockBackend(mockId) : await firebaseBackend() }
+try { be = mockId ? mockBackend(mockId) : await openBackend() }
 catch (e) { showError('ログインまたは読み込みの途中で止まりました。', e) }
 if (be && be.errlog) { errSink = be.errlog; errFlush() }
 const ymdL = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -716,6 +774,7 @@ const counts = d => ({ log: d && Array.isArray(d.log2) ? d.log2.length : 0, spot
 
 // 1日1回、読み込んだ直後（まだ何も変えていない状態）を曜日の枠に残す
 async function dailyBackup() {
+  if (be.offline) return;
   if (!be.privDoc) return;
   const day = ymdL(), slot = new Date().getDay();
   const cur = await be.bakGet(slot, false);
@@ -775,12 +834,13 @@ else if (be) {
     sub: cb => { liveCb = cb },
   };
   window.__cloud = {
-    uid: be.uid, demo: !!be.demo, store, people,
+    uid: be.uid, demo: !!be.demo, offline: !!be.offline, store, people,
     onPeople: f => peopleCbs.push(f), isOfficial: id => !!OFF[id],
     img: imgOf, need, phoFix: be.phoFix,
-    live, ex: { ...be.ex, sub: cb => be.ex.sub(m => { need(Object.values(m).flatMap(x => [x.a, x.b])); cb(m) }) }, party: be.party, here: be.here, pass: be.pass, nice: be.nice, shops: be.shops, relay: be.relay, report: be.report, signOut: be.signOut, providers: be.providers, link: be.link, idToken: be.idToken, sup: () => SUPV,
-    deleteAccount: async () => { store.cancelAll(); const was = frozen; frozen = 'deleting'; try { await be.deleteAccount(); try { localStorage.removeItem(PEND(be.uid)) } catch (e) { } } catch (e) { frozen = was; throw e } },
+    live, ex: { ...be.ex, sub: cb => be.ex.sub(m => { need(Object.values(m).flatMap(x => [x.a, x.b])); cb(m) }) }, party: be.party, here: be.here, pass: be.pass, nice: be.nice, shops: be.shops, relay: be.relay, report: be.report, signOut: async () => { if (!be.offline) await snapDrop(); return be.signOut() }, providers: be.providers, link: be.link, idToken: be.idToken, sup: () => SUPV,
+    deleteAccount: async () => { store.cancelAll(); const was = frozen; frozen = 'deleting'; try { await be.deleteAccount(); await snapDrop(); try { localStorage.removeItem(PEND(be.uid)) } catch (e) { } } catch (e) { frozen = was; throw e } },
   };
+  if (!be.offline) { try { sessionStorage.removeItem('offn') } catch (e) { } if (be.privDoc) snapKeep({ uid: be.uid, demo: !!be.demo, prof: be.profDoc, priv: be.privDoc, mine: be.mine || [] }) }
   let started = false, gotPeople = false, gotCfg = false, wait = '', cfg = {}, maintShown = false;
   step('参加者を読み込んでいます…');
   // 手元に残しておいた人と画像ですぐ開き、交換した相手だけを（古いものだけ）読み直す
@@ -809,7 +869,7 @@ else if (be) {
   function start() {
     if (started || !gotPeople || !gotCfg || frozen) return;
     started = true; clearInterval(slow);
-    try { window.__startApp(); window.__stage = '利用中'; gate.hidden = true; gate.innerHTML = ''; dailyBackup().catch(e => console.warn('backup', e)) }
+    try { window.__startApp(); window.__stage = '利用中'; gate.hidden = true; gate.innerHTML = ''; if (be.offline) offWatch(); dailyBackup().catch(e => console.warn('backup', e)) }
     catch (e) { showError('画面の準備中にエラーが起きました。', e) }
   }
 
