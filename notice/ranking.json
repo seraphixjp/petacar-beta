@@ -1,1 +1,164 @@
-{"year":2026,"stage":"中間発表","at":"2026-12-16 22:01","cut":"2026-12-30","announce":"2026-12-31","next":"2026-12-31","nextLabel":"結果発表","rookieFrom":"2026-11-01","lv":[{"n":"いもっち","lv":22,"xp":9854,"mk":"スバル","car":"レヴォーグ","ring":"#1f3a5f","img":"im:Id55jm6ALNZt1el37yywyb5E7fF3_8cccd9a007a93cca","since":"2026-10-04"},{"n":"よしちゃん","lv":20,"xp":8324,"mk":"スバル","car":"WRX STI","ring":"#18212b","img":"im:McUyBkFjDrTmKb4fzhxK7dXdFaf1_34f4aa67242a95d1","since":"2026-10-07"},{"n":"JUNYAMA","lv":17,"xp":6099,"mk":"スバル","car":"レヴォーグ","ring":"#7b3fa0","img":"im:JnkmFZbCAQVwkPbm9MLWmPPrG0J2_e557c2ef08e8338b","since":"2026-11-01"},{"n":"親方","lv":17,"xp":6059,"mk":"スバル","car":"BRZ","ring":"#d4a017","img":"im:GX2G3KYIbldfSBFzmWIlULkx4xI2_738b284d9b9d8374","since":"2026-11-01"},{"n":"ぷーちゃん","lv":16,"xp":5819,"mk":"スバル","car":"WRX S4","ring":"#e8551c","img":"im:4NXZtrAC6tMVvJKbVUKWdJRYIQb2_69f4b0c4d82f44a1","since":"2026-10-07"},{"n":"yasu_levo","lv":16,"xp":5659,"mk":"スバル","car":"BRZ","ring":"#1f3a5f","img":"im:2jtDBOC6DEQegldEDP5ck8aWz8I3_cff42da32a90855f","since":"2026-11-01"},{"n":"aya","lv":14,"xp":4615,"mk":"スバル","car":"BRZ","ring":"#18212b","img":"im:dGrXBcKOpkYwILEFYHrkTqqvGTs1_26511c2619fc07c4","since":"2026-11-02"},{"n":"こうき","lv":13,"xp":3988,"mk":"スバル","car":"BRZ","ring":"#e8551c","img":"im:jwRAACegYLWB5DZzkD6YRlb8rIS2_704d1ee769688bd3","since":"2026-11-07"},{"n":"ぜとくん。","lv":13,"xp":3737,"mk":"スバル","car":"WRX S4","ring":"#e8551c","img":"im:kVM6J7GG2ZSf3dwSJCPSYryZsoZ2_355d5a48816f488f","since":"2026-10-04"},{"n":"山ちゃん","lv":12,"xp":3381,"mk":"スバル","car":"BRZ","ring":"#7b3fa0","img":"im:C0bm8Htc0rbAJ0eJu4C3yAWhVGM2_6f4ff17f2ecd347b","since":"2026-11-01"}],"rookie":[{"n":"JUNYAMA","lv":17,"xp":6099,"mk":"スバル","car":"レヴォーグ","ring":"#7b3fa0","img":"im:JnkmFZbCAQVwkPbm9MLWmPPrG0J2_e557c2ef08e8338b","since":"2026-11-01"},{"n":"親方","lv":17,"xp":6059,"mk":"スバル","car":"BRZ","ring":"#d4a017","img":"im:GX2G3KYIbldfSBFzmWIlULkx4xI2_738b284d9b9d8374","since":"2026-11-01"},{"n":"yasu_levo","lv":16,"xp":5659,"mk":"スバル","car":"BRZ","ring":"#1f3a5f","img":"im:2jtDBOC6DEQegldEDP5ck8aWz8I3_cff42da32a90855f","since":"2026-11-01"},{"n":"aya","lv":14,"xp":4615,"mk":"スバル","car":"BRZ","ring":"#18212b","img":"im:dGrXBcKOpkYwILEFYHrkTqqvGTs1_26511c2619fc07c4","since":"2026-11-02"},{"n":"こうき","lv":13,"xp":3988,"mk":"スバル","car":"BRZ","ring":"#e8551c","img":"im:jwRAACegYLWB5DZzkD6YRlb8rIS2_704d1ee769688bd3","since":"2026-11-07"}]}
+{
+  "year": 2026,
+  "stage": "最終結果",
+  "at": "2026-12-31 00:04",
+  "cut": "2026-12-30",
+  "announce": "2026-12-31",
+  "next": "",
+  "nextLabel": "",
+  "rookieFrom": "2026-11-01",
+  "lv": [
+    {
+      "n": "いもっち",
+      "lv": 26,
+      "xp": 14084,
+      "mk": "スバル",
+      "car": "レヴォーグ",
+      "ring": "#1f3a5f",
+      "img": "im:Id55jm6ALNZt1el37yywyb5E7fF3_8cccd9a007a93cca",
+      "since": "2026-10-04"
+    },
+    {
+      "n": "ぷーちゃん",
+      "lv": 23,
+      "xp": 10846,
+      "mk": "スバル",
+      "car": "WRX S4",
+      "ring": "#e8551c",
+      "img": "im:4NXZtrAC6tMVvJKbVUKWdJRYIQb2_69f4b0c4d82f44a1",
+      "since": "2026-10-07"
+    },
+    {
+      "n": "よしちゃん",
+      "lv": 22,
+      "xp": 10169,
+      "mk": "スバル",
+      "car": "WRX STI",
+      "ring": "#18212b",
+      "img": "im:McUyBkFjDrTmKb4fzhxK7dXdFaf1_34f4aa67242a95d1",
+      "since": "2026-10-07"
+    },
+    {
+      "n": "JUNYAMA",
+      "lv": 21,
+      "xp": 9139,
+      "mk": "スバル",
+      "car": "レヴォーグ",
+      "ring": "#7b3fa0",
+      "img": "im:JnkmFZbCAQVwkPbm9MLWmPPrG0J2_e557c2ef08e8338b",
+      "since": "2026-11-01"
+    },
+    {
+      "n": "親方",
+      "lv": 21,
+      "xp": 9024,
+      "mk": "スバル",
+      "car": "BRZ",
+      "ring": "#d4a017",
+      "img": "im:GX2G3KYIbldfSBFzmWIlULkx4xI2_738b284d9b9d8374",
+      "since": "2026-11-01"
+    },
+    {
+      "n": "yasu_levo",
+      "lv": 18,
+      "xp": 7090,
+      "mk": "スバル",
+      "car": "BRZ",
+      "ring": "#1f3a5f",
+      "img": "im:2jtDBOC6DEQegldEDP5ck8aWz8I3_cff42da32a90855f",
+      "since": "2026-11-01"
+    },
+    {
+      "n": "aya",
+      "lv": 17,
+      "xp": 6345,
+      "mk": "スバル",
+      "car": "BRZ",
+      "ring": "#18212b",
+      "img": "im:dGrXBcKOpkYwILEFYHrkTqqvGTs1_26511c2619fc07c4",
+      "since": "2026-11-02"
+    },
+    {
+      "n": "ぜとくん。",
+      "lv": 15,
+      "xp": 4753,
+      "mk": "スバル",
+      "car": "WRX S4",
+      "ring": "#e8551c",
+      "img": "im:kVM6J7GG2ZSf3dwSJCPSYryZsoZ2_355d5a48816f488f",
+      "since": "2026-10-04"
+    },
+    {
+      "n": "とっちぃ",
+      "lv": 14,
+      "xp": 4333,
+      "mk": "スバル",
+      "car": "フォレスター",
+      "ring": "#1f3a5f",
+      "img": "im:aDn1OMZA1kYjLszgQ5lVVJixkLG2_3aa366e4f89806b2",
+      "since": "2026-10-07"
+    },
+    {
+      "n": "六。",
+      "lv": 14,
+      "xp": 4092,
+      "mk": "ルノー",
+      "car": "Alpine A110S",
+      "ring": "#18212b",
+      "img": "im:GxtiKth9boTTRL3ti7pWCdH14Yb2_7da16bdf866c4ced",
+      "since": "2026-11-01"
+    }
+  ],
+  "rookie": [
+    {
+      "n": "JUNYAMA",
+      "lv": 21,
+      "xp": 9139,
+      "mk": "スバル",
+      "car": "レヴォーグ",
+      "ring": "#7b3fa0",
+      "img": "im:JnkmFZbCAQVwkPbm9MLWmPPrG0J2_e557c2ef08e8338b",
+      "since": "2026-11-01"
+    },
+    {
+      "n": "親方",
+      "lv": 21,
+      "xp": 9024,
+      "mk": "スバル",
+      "car": "BRZ",
+      "ring": "#d4a017",
+      "img": "im:GX2G3KYIbldfSBFzmWIlULkx4xI2_738b284d9b9d8374",
+      "since": "2026-11-01"
+    },
+    {
+      "n": "yasu_levo",
+      "lv": 18,
+      "xp": 7090,
+      "mk": "スバル",
+      "car": "BRZ",
+      "ring": "#1f3a5f",
+      "img": "im:2jtDBOC6DEQegldEDP5ck8aWz8I3_cff42da32a90855f",
+      "since": "2026-11-01"
+    },
+    {
+      "n": "aya",
+      "lv": 17,
+      "xp": 6345,
+      "mk": "スバル",
+      "car": "BRZ",
+      "ring": "#18212b",
+      "img": "im:dGrXBcKOpkYwILEFYHrkTqqvGTs1_26511c2619fc07c4",
+      "since": "2026-11-02"
+    },
+    {
+      "n": "六。",
+      "lv": 14,
+      "xp": 4092,
+      "mk": "ルノー",
+      "car": "Alpine A110S",
+      "ring": "#18212b",
+      "img": "im:GxtiKth9boTTRL3ti7pWCdH14Yb2_7da16bdf866c4ced",
+      "since": "2026-11-01"
+    }
+  ]
+}
