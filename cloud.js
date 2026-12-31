@@ -58,7 +58,7 @@ addEventListener('unhandledrejection', e => { if (gate.hidden && !/Indexed ?Data
 /* ---------- エラーの記録（2026-12-13）：起きたエラーを運営だけが読める errlog に送る ----------
    送るのは エラーの文・場所・起動の段階・版・端末の種類 だけ（位置・写真・入力した文字は送らない。メールアドレスと URL の ? 以降は消す）。
    ログイン前や電波がないときは端末に貯め（最大30件）、次にログインできたときに送る。1回の起動で送るのは最大20件、同じエラーは1回だけ。90日で自動で消える（exp）。 */
-const APPVER = window.__appver || 'web-1227';
+const APPVER = window.__appver || 'web-1231';
 const ERRQ_KEY = 'errq1', ERR_MAX = 20;
 let errSink = null, errSent = 0, errT = null, errBusy = false;
 const errSeen = new Set();
@@ -496,6 +496,13 @@ async function firebaseBackend() {
 
   let demo = false;
   const reconnect = async fresh => { if (fresh && auth.currentUser) await auth.currentUser.getIdToken(true); await F.disableNetwork(db); await F.enableNetwork(db) };
+  // 2026-12-30 読んで確かめてから書く処理。ログイン証の更新に失敗すると（電波が弱い時の auth/network-request-failed）、
+  // Firestore 10.12.2 の中で止まって返事が来ず、書く直前だと開き直すまで全部の保存が止まる。先にログイン証を確かめ、返事がなければ失敗にして、いつもの再試行に回す
+  const runTx = async (fn, wait) => {
+    if (auth.currentUser) await auth.currentUser.getIdToken().catch(e => { throw e && e.code === 'auth/network-request-failed' ? Object.assign(new Error('token'), { code: 'unavailable' }) : e });
+    let t = 0; const p = F.runTransaction(db, fn); if (!wait) return p;
+    return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(Object.assign(new Error('tx timeout'), { code: 'deadline-exceeded' })), wait) })]).finally(() => clearTimeout(t));
+  };
   // 招待制のスイッチ：config/app の open が true なら、Google・Appleでログインした人は招待リストなしで使える
   // （メール／パスワードは審査用だけなので、招待リストに入っている人に限る）
   const social = (user.providerData || []).some(p => p.providerId === 'google.com' || p.providerId === 'apple.com');
@@ -533,12 +540,12 @@ async function firebaseBackend() {
     setPriv: (d, fits) => Promise.resolve().then(() => {
       const ref = D('users', uid, 'priv', 'state'), body = sizeCheck(fsSafe(d), 'state');
       if (!fits) return F.setDoc(ref, body);
-      return F.runTransaction(db, async t => {
+      return runTx(async t => {
         const s = await t.get(ref), cur = s.exists() ? s.data() : null;
         if (!fits(cur)) throw Object.assign(new Error('newer on server'), { code: 'stale' });
         if (cur && cur._dev === d._dev && cur._at > d._at) return; // この画面が後から書いた分が先に届いている
         t.set(ref, body);
-      });
+      }, 45000);
     }),
     getProfiles: ids => byIds('users', ids),
     subMyProf: cb => F.onSnapshot(D('users', uid), s => cb(s.exists() ? s.data() : null), e => console.warn('myprof', e)),
@@ -578,7 +585,7 @@ async function firebaseBackend() {
     // スポットの「いま◯人」：誰が記録したかは書かない（spot と期限だけ）
     // スポットごとに1枚：期限の数字だけを並べる（誰かは書かない）。今にぎわっているスポットだけを読む
     here: {
-      add: spot => F.runTransaction(db, async tx => {
+      add: spot => runTx(async tx => {
         const r = D('here', hereId(spot)), s = await tx.get(r), now = Date.now();
         const until = Math.ceil((now + 7200000) / 600000) * 600000 + Math.floor(Math.random() * 1000);
         const t = [...(s.exists() && Array.isArray(s.data().t) ? s.data().t : []).filter(x => typeof x === 'number' && x > now), until].slice(-150);
