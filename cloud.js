@@ -58,7 +58,7 @@ addEventListener('unhandledrejection', e => { if (gate.hidden && !/Indexed ?Data
 /* ---------- エラーの記録（2026-12-13）：起きたエラーを運営だけが読める errlog に送る ----------
    送るのは エラーの文・場所・起動の段階・版・端末の種類 だけ（位置・写真・入力した文字は送らない。メールアドレスと URL の ? 以降は消す）。
    ログイン前や電波がないときは端末に貯め（最大30件）、次にログインできたときに送る。1回の起動で送るのは最大20件、同じエラーは1回だけ。90日で自動で消える（exp）。 */
-const APPVER = window.__appver || 'web-1231';
+const APPVER = window.__appver || 'web-0102';
 const ERRQ_KEY = 'errq1', ERR_MAX = 20;
 let errSink = null, errSent = 0, errT = null, errBusy = false;
 const errSeen = new Set();
@@ -192,7 +192,7 @@ const withSup = d => { const o = { ...d }; delete o.sup; if (SUPV) o.sup = SUPV;
    圏外で付けた印・交換は、電波が戻る前にアプリが終了すると消えていた（SDK の送信待ちはメモリの中だけ）。
    足した分だけを端末に控え、クラウドに届いたと分かったら消す。次に開いたとき、控えにあってクラウドに無いものを足し直す。
    控えるのは直近14日の分だけ（古い記録は番号の付け替えがあり、二重になるおそれがあるため） */
-const KEEP = { log2: x => x.pid + '|' + x.d, spot2: x => x.id + '|' + x.d, shop2: x => x.id + '|' + x.d, pho1: x => x.id, mail1: x => x.id };
+const KEEP = { log2: x => x.pid + '|' + x.d, spot2: x => x.id + '|' + x.d, shop2: x => x.id + '|' + x.d, pho1: x => x.id, mail1: x => x.id, nzl1: x => x.n + '|' + x.d };
 const PEND = uid => 'pend1:' + uid;
 const objs = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
 function makeStore(backend, profDoc, privDoc, mine) {
